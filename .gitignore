@@ -12,3 +12,4 @@ demo/.profile/
 results/dev-bench.json
 results/*.log
 demo/timeline.json
+demo/out/*.zip
