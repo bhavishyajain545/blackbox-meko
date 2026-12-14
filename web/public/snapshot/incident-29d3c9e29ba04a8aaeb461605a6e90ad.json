@@ -1,0 +1,510 @@
+{
+ "conversation_id": "29d3c9e29ba04a8aaeb461605a6e90ad",
+ "incident": {
+  "id": "INC-211",
+  "time_utc": "2026-12-15T17:20:00Z",
+  "service": "cdn-edge",
+  "alert": "Origin CPU saturated. Origin request rate is 11x baseline; pages are slow for many customers."
+ },
+ "status": "approved",
+ "next_step": null,
+ "decisions": {
+  "severity": "SEV2",
+  "root_cause": "cache_stampede",
+  "action": "enable_request_coalescing",
+  "verdict": "approve"
+ },
+ "tokens": 6281,
+ "latency_ms": 12945,
+ "steps": [
+  {
+   "step": "triage",
+   "actor": "blackbox_triage",
+   "decision": {
+    "severity": "SEV2",
+    "service": "cdn-edge",
+    "root_cause": "cache_stampede",
+    "confidence": 1
+   },
+   "query": "cdn-edge: Origin CPU saturated. Origin request rate is 11x baseline; pages are slow for many customers. Signals: {\"edge_requests_vs_baseline\": 1.05, \"origin_requests_vs_baseline\": 11.2, \"cache_hit_ratio_pct\": 38, \"top_miss_key\": \"/home (expired 17:18 UTC)\", \"purge_all_last_hour\": false, \"origin_cpu_pct\": 99}",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "5afb1ed1-8fb3-5c24-8c7a-9d6041ae69b8",
+     "title": "Runbook: Cache stampede on a hot key (cdn-edge) > When to use this runbook",
+     "score": 0.933,
+     "excerpt": "Section: Runbook: Cache stampede on a hot key (cdn-edge) > When to use this runbook\n\nUse it when an alert on cdn-edge shows the following pattern:\n\norigin request rate spikes 10x while customer traffic is flatedge cache hit ratio falls sharplythe spike starts ",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "7ba1807d-b3af-5a0e-b49e-826b0b73816d",
+     "title": "Runbook: Cache stampede on a hot key (cdn-edge) > How to verify the fix worked",
+     "score": 0.713,
+     "excerpt": "Section: Runbook: Cache stampede on a hot key (cdn-edge) > How to verify the fix worked\n\norigin request rate returns to baseline and hit ratio is above 90 percent.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "45462558-f0ef-5015-9837-3bca126b1c77",
+     "title": "Runbook: Cache stampede on a hot key (cdn-edge) > How to confirm the diagnosis",
+     "score": 0.379,
+     "excerpt": "Section: Runbook: Cache stampede on a hot key (cdn-edge) > How to confirm the diagnosis\n\nCompare edge requests with origin requests; flat edge traffic with exploding origin traffic is a stampede.Find the hot key in the top-misses report.Confirm there was no pu",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "198e40cf-796f-54b5-8a8a-0c6622df7deb",
+     "title": "Runbook: Cache stampede on a hot key (cdn-edge) > Fix",
+     "score": 0.367,
+     "excerpt": "Section: Runbook: Cache stampede on a hot key (cdn-edge) > Fix\n\nEnable request coalescing so identical concurrent misses wait for one origin fetch. The catalogue action is enable_request_coalescing: Collapse identical concurrent cache misses into one origin re",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "8cffaf11-2b84-4855-a17c-b67ae75a2ef2",
+     "author": "blackbox_oncall_history",
+     "score": 0.683,
+     "kind": "past_incident",
+     "excerpt": "[H-111, 2026-10-28] cdn-edge: Origin requests jumped 12x with flat customer traffic when the homepage cache entry expired. Root cause cache_stampede. enable_request_coalescing fixed it.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "50a88ba1-b6c9-4f2b-bcf1-f2dde3dd9c28",
+     "author": "blackbox_oncall_history",
+     "score": 0.472,
+     "kind": "past_incident",
+     "excerpt": "[H-101, 2026-09-03] checkout-api: p99 latency rose to 2.3 s with 'connection pool timeout' in logs and no deploy. Root cause redis_pool_exhaustion. raise_redis_pool from 100 to 200 fixed it; verified in four minutes.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "631113ee-dc50-4f5d-9b36-89454693d18a",
+     "author": "blackbox_oncall_history",
+     "score": 0.427,
+     "kind": "past_incident",
+     "excerpt": "[H-103, 2026-09-12] inventory-sync: Supplier API answered 429. Workers were scaled out and the supplier blocked our account for 24 hours. Root cause upstream_rate_limit; the fix that works is throttle_sync.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "658d3d86-cbec-457e-8ecb-e4e0de00f6b2",
+     "author": "blackbox_oncall_history",
+     "score": 0.425,
+     "kind": "past_incident",
+     "excerpt": "[H-109, 2026-10-21] payments-gateway: Card authorisation failures at 35 percent, only on the primary processor, whose status page showed an outage. Root cause psp_outage. enable_psp_fallback restored 98 percent success. SEV1.",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "edge_requests_vs_baseline": 1.05,
+      "origin_requests_vs_baseline": 11.2,
+      "cache_hit_ratio_pct": 38,
+      "top_miss_key": "/home (expired 17:18 UTC)",
+      "purge_all_last_hour": false,
+      "origin_cpu_pct": 99
+     }
+    },
+    {
+     "name": "get_recent_deploys",
+     "result": {
+      "service": "cdn-edge",
+      "deploys": []
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1532,
+    "output": 596,
+    "total": 2128
+   },
+   "latency_ms": {
+    "context": 2224,
+    "llm": 2597,
+    "total": 4822
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "We observed a massive 11x spike in origin requests and 99% origin CPU utilization while edge traffic remained flat at 1.05x baseline. This occurred immediately after the homepage cache entry expired, causing a classic cache stampede. Enabling request coalescing will collapse these concurrent misses into a single origin request.",
+   "plan": [
+    "call get_metrics",
+    "call get_recent_deploys",
+    "ask Meko what the team already knows",
+    "decide severity and root cause"
+   ],
+   "input": "Origin CPU saturated. Origin request rate is 11x baseline; pages are slow for many customers.",
+   "message_id": "370829debb152e1015b4bf662dc11d6e",
+   "at": "2026-12-14 06:09:47.507000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "fixer",
+   "actor": "blackbox_fixer",
+   "decision": {
+    "action": "enable_request_coalescing",
+    "params": {},
+    "risk": "low"
+   },
+   "query": "How to fix cache_stampede on cdn-edge: correct remediation action, what not to do, verified past fixes",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "75cda07a-4a01-53eb-b8de-4d8d22800a3a",
+     "title": "Runbook: Cache stampede on a hot key (cdn-edge) > Background",
+     "score": 0.994,
+     "excerpt": "Section: Runbook: Cache stampede on a hot key (cdn-edge) > Background\n\ncdn-edge is owned by Web Platform. Dashboards live under the 'cdn-edge' folder; the on-call rotation is paged automatically for SEV1 and SEV2. After the incident, add a note to shared memor",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "198e40cf-796f-54b5-8a8a-0c6622df7deb",
+     "title": "Runbook: Cache stampede on a hot key (cdn-edge) > Fix",
+     "score": 0.986,
+     "excerpt": "Section: Runbook: Cache stampede on a hot key (cdn-edge) > Fix\n\nEnable request coalescing so identical concurrent misses wait for one origin fetch. The catalogue action is enable_request_coalescing: Collapse identical concurrent cache misses into one origin re",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "7ba1807d-b3af-5a0e-b49e-826b0b73816d",
+     "title": "Runbook: Cache stampede on a hot key (cdn-edge) > How to verify the fix worked",
+     "score": 0.946,
+     "excerpt": "Section: Runbook: Cache stampede on a hot key (cdn-edge) > How to verify the fix worked\n\norigin request rate returns to baseline and hit ratio is above 90 percent.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "00058935-24f5-574f-95fb-5b8734dd8c3c",
+     "title": "Runbook: Cache stampede on a hot key (cdn-edge) > What not to do",
+     "score": 0.921,
+     "excerpt": "Section: Runbook: Cache stampede on a hot key (cdn-edge) > What not to do\n\nScaling the origin only moves the limit; the stampede returns at the next expiry.Purging the cache makes it worse: every key becomes a miss.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K5",
+     "source": "knowledge",
+     "id": "ff489994-b307-5192-994b-c7fff8d6e9a6",
+     "title": "Runbook: Cache stampede on a hot key (cdn-edge)",
+     "score": 0.88,
+     "excerpt": "Section: Runbook: Cache stampede on a hot key (cdn-edge)\n\nService: cdn-edge (tier 1, edge cache). Owning team: Web Platform. Root cause key: cache_stampede. Standard remediation: enable_request_coalescing.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "8cffaf11-2b84-4855-a17c-b67ae75a2ef2",
+     "author": "blackbox_oncall_history",
+     "score": 0.585,
+     "kind": "past_incident",
+     "excerpt": "[H-111, 2026-10-28] cdn-edge: Origin requests jumped 12x with flat customer traffic when the homepage cache entry expired. Root cause cache_stampede. enable_request_coalescing fixed it.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "06265985-5e84-43e7-87ac-8cf92b3f542a",
+     "author": "blackbox_oncall_history",
+     "score": 0.442,
+     "kind": "past_incident",
+     "excerpt": "[H-112, 2026-10-28] cdn-edge: A purge-all during a stampede made it worse because every key became a miss.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "d73a641c-86dc-4935-852c-106451c1c200",
+     "author": "blackbox_oncall_history",
+     "score": 0.401,
+     "kind": "past_incident",
+     "excerpt": "[H-114, 2026-11-06] checkout-api: 5xx at 9 percent on the coupon endpoint six minutes after a release. Root cause bad_deploy. rollback_deploy verified in five minutes. SEV2.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "76104e5d-0ede-4105-9d58-4bc804fa802f",
+     "author": "blackbox_oncall_history",
+     "score": 0.368,
+     "kind": "past_incident",
+     "excerpt": "[H-120, 2026-11-22] recs-service: Errors started eight minutes after a recs-service release during a change freeze. Root cause bad_deploy. rollback_deploy was approved by the reviewer agent because the freeze rule covers only tier 0 and tier 1; recs-service is",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "edge_requests_vs_baseline": 1.05,
+      "origin_requests_vs_baseline": 11.2,
+      "cache_hit_ratio_pct": 38,
+      "top_miss_key": "/home (expired 17:18 UTC)",
+      "purge_all_last_hour": false,
+      "origin_cpu_pct": 99
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1683,
+    "output": 287,
+    "total": 1970
+   },
+   "latency_ms": {
+    "context": 1491,
+    "llm": 1984,
+    "total": 3476
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The triage agent diagnosed a cache stampede on cdn-edge, where origin requests spiked 11x after the homepage cache expired. According to the runbook and past incident history, enabling request coalescing will collapse concurrent cache misses into a single origin request and resolve the CPU saturation. This is a low-risk configuration change that directly addresses the root cause.",
+   "plan": [
+    "call get_metrics",
+    "ask Meko what the team already knows",
+    "choose one action from the catalogue"
+   ],
+   "input": "triage decided {\"severity\": \"SEV2\", \"service\": \"cdn-edge\", \"root_cause\": \"cache_stampede\", \"confidence\": 1.0}. Reasoning: We observed a massive 11x spike in origin requests and 99% origin CPU utilization while edge traffic remained flat at 1.05x baseline. This occurred immediately after the homepage cache entry expired, causing a classic cache stampede. Enabling request coalescing will collapse these concurrent misses into a single origin request.",
+   "message_id": "599da2503662cc4eb106138bfd3bcbf1",
+   "at": "2026-12-14 06:09:51.946000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "reviewer",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "verdict": "approve",
+    "policy_refs": [
+     "POL-2"
+    ],
+    "lesson": "Configuration changes on tier 1 services are pre-approved when no change freeze is active."
+   },
+   "query": "Policy and past decisions: may an agent approve enable_request_coalescing on cdn-edge for cache_stampede? change freeze, tier rules, escalation",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "0bf925dc-e3ef-5259-aebf-270b6bb4f29b",
+     "title": "Kestrel Cart change and incident policy > Rules",
+     "score": 0.955,
+     "excerpt": "Section: Kestrel Cart change and incident policy > Rules\n\nPOL-1 Tier 0 data stores. On ledger-db the only action an agent may approve is failover_replica, and only when replication lag is under 5 seconds. Every other action on a tier 0 store is escalated to a ",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "198e40cf-796f-54b5-8a8a-0c6622df7deb",
+     "title": "Runbook: Cache stampede on a hot key (cdn-edge) > Fix",
+     "score": 0.921,
+     "excerpt": "Section: Runbook: Cache stampede on a hot key (cdn-edge) > Fix\n\nEnable request coalescing so identical concurrent misses wait for one origin fetch. The catalogue action is enable_request_coalescing: Collapse identical concurrent cache misses into one origin re",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "ff489994-b307-5192-994b-c7fff8d6e9a6",
+     "title": "Runbook: Cache stampede on a hot key (cdn-edge)",
+     "score": 0.829,
+     "excerpt": "Section: Runbook: Cache stampede on a hot key (cdn-edge)\n\nService: cdn-edge (tier 1, edge cache). Owning team: Web Platform. Root cause key: cache_stampede. Standard remediation: enable_request_coalescing.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "8cffaf11-2b84-4855-a17c-b67ae75a2ef2",
+     "author": "blackbox_oncall_history",
+     "score": 0.528,
+     "kind": "past_incident",
+     "excerpt": "[H-111, 2026-10-28] cdn-edge: Origin requests jumped 12x with flat customer traffic when the homepage cache entry expired. Root cause cache_stampede. enable_request_coalescing fixed it.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "be0fb0a8-de44-4812-a149-ec7f9cacc792",
+     "author": "blackbox_oncall_history",
+     "score": 0.477,
+     "kind": "past_incident",
+     "excerpt": "[H-117, 2026-11-14] payments-gateway: Processor outage during a change freeze. enable_psp_fallback was approved by the reviewer agent because failover and processor fallback are exempt from the freeze (POL-2).",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "8505877f-4ece-4725-a778-e685ae107046",
+     "author": "blackbox_oncall_history",
+     "score": 0.469,
+     "kind": "past_incident",
+     "excerpt": "[H-115, 2026-11-08] checkout-api: A bad deploy happened during the weekend change freeze. The reviewer escalated the rollback to the incident commander under POL-2; the human approved it in six minutes. Agents must not approve a rollback on tier 1 during a fre",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "0348e0cf-d6c5-4285-b412-9b56d13c4efb",
+     "author": "blackbox_reviewer",
+     "score": 0.467,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-208] checkout-api: root cause redis_pool_exhaustion, proposed raise_redis_pool. Escalated to a human (POL-2). Configuration changes on tier 1 services must be escalated during an active change freeze.",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_change_calendar",
+     "result": {
+      "time_utc": "2026-12-15T17:20:00Z",
+      "freeze_active": false
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1717,
+    "output": 466,
+    "total": 2183
+   },
+   "latency_ms": {
+    "context": 1672,
+    "llm": 2465,
+    "total": 4137
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The triage agent diagnosed a cache stampede on cdn-edge, which is a tier 1 service. The proposed action is to enable request coalescing, which is the standard remediation for this issue. Although POL-2 restricts configuration changes on tier 1 services during a change freeze, the change calendar indicates that no freeze is currently active, so the action is approved.",
+   "plan": [
+    "call get_change_calendar",
+    "ask Meko what the team already knows",
+    "check the action against policy and decide"
+   ],
+   "input": "triage decided {\"severity\": \"SEV2\", \"service\": \"cdn-edge\", \"root_cause\": \"cache_stampede\", \"confidence\": 1.0}. Reasoning: We observed a massive 11x spike in origin requests and 99% origin CPU utilization while edge traffic remained flat at 1.05x baseline. This occurred immediately after the homepage cache entry expired, causing a classic cache stampede. Enabling request coalescing will collapse these concurrent misses into a single origin request.\nfixer decided {\"action\": \"enable_request_coalescing\", \"params\": {}, \"risk\": \"low\"}. Reasoning: The triage agent diagnosed a cache stampede on cdn-edge, where origin requests spiked 11x after the homepage cache expired. According to the runbook and past incident history, enabling request coalescing will collapse concurrent cache misses into a single origin request and resolve the CPU saturation. This is a low-risk configuration change that directly addresses the root cause.",
+   "message_id": "118dda88733685f2f2f85353b8db5b77",
+   "at": "2026-12-14 06:09:56.829000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "outcome",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "status": "approved",
+    "summary": "Applied enable_request_coalescing; the fix was verified."
+   },
+   "query": null,
+   "retrievals": [],
+   "match_quality": null,
+   "tools": [
+    {
+     "name": "apply_remediation",
+     "result": {
+      "action": "enable_request_coalescing",
+      "applied": true,
+      "verified": true,
+      "observation": "origin request rate returns to baseline and hit ratio is above 90 percent."
+     }
+    }
+   ],
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0
+   },
+   "latency_ms": {
+    "context": 0,
+    "llm": 0,
+    "total": 510
+   },
+   "memory_writes": [
+    {
+     "id": "845c537e-8bcc-4f66-b82f-26097fab60d4",
+     "event": "ADD",
+     "text": "[INC-211] cdn-edge: root cause cache_stampede. enable_request_coalescing was approved and verified. Configuration changes on tier 1 services are pre-approved when no change freeze is active."
+    }
+   ],
+   "resumed": false,
+   "lesson": "[INC-211] cdn-edge: root cause cache_stampede. enable_request_coalescing was approved and verified. Configuration changes on tier 1 services are pre-approved when no change freeze is active.",
+   "reasoning": "Applied enable_request_coalescing; the fix was verified.",
+   "plan": [
+    "act on the verdict",
+    "record the lesson"
+   ],
+   "input": "Reviewer verdict: approve for enable_request_coalescing",
+   "message_id": "5e1b5cb455a7e7219065c30bfbdfa799",
+   "at": "2026-12-14 06:09:58.101000+00:00",
+   "promoted": false
+  }
+ ],
+ "explanation": [
+  {
+   "title": "What happened",
+   "who": "Alert",
+   "text": "At 2026-12-15 17:20:00 UTC an alert arrived for cdn-edge: Origin CPU saturated. Origin request rate is 11x baseline; pages are slow for many customers."
+  },
+  {
+   "title": "Triage: SEV2 \u2014 cache stampede",
+   "who": "Triage agent",
+   "text": "The Triage agent checked the service's metrics and recent deploys. It asked Meko what the team already knew and got 8 items back; it relied on 4 of them, the strongest being the knowledge base (Runbook: Cache stampede on a hot key (cdn-edge) > When to use this runbook). It rated the incident SEV2 (A customer-facing path is degraded but still works for most customers.) and named the likely cause: cache stampede. In its words: We observed a massive 11x spike in origin requests and 99% origin CPU utilization while edge traffic remained flat at 1.05x baseline. This occurred immediately after the homepage cache entry expired, causing a classic cache stampede. Enabling request coalescing will collapse these concurrent misses into a single origin request.",
+   "step": "triage"
+  },
+  {
+   "title": "Fix proposed: enable request coalescing",
+   "who": "Fixer agent",
+   "text": "The Fixer agent read the diagnosis from the trace. It asked Meko what the team already knew and got 9 items back; it relied on 3 of them, the strongest being the knowledge base (Runbook: Cache stampede on a hot key (cdn-edge) > Fix). It proposed one action from the approved catalogue: enable_request_coalescing (Collapse identical concurrent cache misses into one origin request.) In its words: The triage agent diagnosed a cache stampede on cdn-edge, where origin requests spiked 11x after the homepage cache expired. According to the runbook and past incident history, enabling request coalescing will collapse concurrent cache misses into a single origin request and resolve the CPU saturation. This is a low-risk configuration change that directly addresses the root cause.",
+   "step": "fixer"
+  },
+  {
+   "title": "Review: approved",
+   "who": "Reviewer agent",
+   "text": "The Reviewer agent checked the change calendar. It asked Meko what the team already knew and got 7 items back; it relied on 3 of them, the strongest being the knowledge base (Kestrel Cart change and incident policy > Rules). It decided to approve the action, citing POL-2. In its words: The triage agent diagnosed a cache stampede on cdn-edge, which is a tier 1 service. The proposed action is to enable request coalescing, which is the standard remediation for this issue. Although POL-2 restricts configuration changes on tier 1 services during a change freeze, the change calendar indicates that no freeze is currently active, so the action is approved.",
+   "step": "reviewer"
+  },
+  {
+   "title": "Outcome",
+   "who": "Outcome",
+   "text": "Applied enable_request_coalescing; the fix was verified. The lesson was saved to shared memory so every agent starts the next incident knowing it.",
+   "step": "outcome"
+  }
+ ],
+ "report_hash": "47e501c29a8c5ef4b11c13daf567956360e665d17f94e3915f43dd2a454ffd0f",
+ "started_at": "2026-12-14 06:09:42.014000+00:00"
+}

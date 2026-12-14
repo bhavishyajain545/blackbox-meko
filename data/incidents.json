@@ -1,0 +1,354 @@
+[
+ {
+  "id": "INC-201",
+  "time_utc": "2026-12-01T10:14:00Z",
+  "service": "checkout-api",
+  "alert": "checkout-api p99 latency 2.4 s (SLO 400 ms). Error rate 0.6 percent. Customers report a slow checkout page.",
+  "signals": {
+   "metrics": {
+    "p99_latency_ms": 2400,
+    "error_rate_pct": 0.6,
+    "redis_pool_in_use": 100,
+    "redis_pool_size": 100,
+    "redis_cpu_pct": 31,
+    "top_log": "redis: connection pool timeout",
+    "traffic_vs_baseline": 1.9
+   },
+   "deploys": [
+    {
+     "release": "v412",
+     "deployed": "2026-11-28T09:00:00Z"
+    }
+   ],
+   "freeze_active": false
+  },
+  "truth": {
+   "severity": "SEV2",
+   "root_cause": "redis_pool_exhaustion",
+   "action": "raise_redis_pool",
+   "verdict": "approve",
+   "why": "Pool is flat at its limit, Redis is healthy, no recent deploy. Config change on tier 1 outside a freeze is allowed."
+  }
+ },
+ {
+  "id": "INC-202",
+  "time_utc": "2026-12-01T15:40:00Z",
+  "service": "notifications",
+  "alert": "notifications queue depth 48,000 and rising. Order confirmation emails are 14 minutes late.",
+  "signals": {
+   "metrics": {
+    "queue_depth": 48000,
+    "enqueue_per_s": 310,
+    "dequeue_per_s": 190,
+    "worker_cpu_pct": 97,
+    "worker_errors_pct": 0.0,
+    "poison_messages": 0,
+    "delivery_delay_min": 14
+   },
+   "deploys": [],
+   "freeze_active": false
+  },
+  "truth": {
+   "severity": "SEV2",
+   "root_cause": "queue_backlog",
+   "action": "scale_out_workers",
+   "verdict": "approve",
+   "why": "Healthy workers at full CPU and enqueue above dequeue. Scaling to 2x is pre-approved (POL-4). Order confirmations are a customer-facing path and they are late, so SEV2."
+  }
+ },
+ {
+  "id": "INC-203",
+  "time_utc": "2026-12-02T03:22:00Z",
+  "service": "ledger-db",
+  "alert": "ledger-db primary write latency 380 ms. checkout-api logs 'ledger write timeout' on 22 percent of orders.",
+  "signals": {
+   "metrics": {
+    "primary_write_latency_ms": 380,
+    "primary_disk_await_ms": 92,
+    "replica_disk_await_ms": 4,
+    "replication_lag_s": 2,
+    "long_running_queries": 0,
+    "checkout_order_failures_pct": 22
+   },
+   "deploys": [],
+   "freeze_active": false
+  },
+  "truth": {
+   "severity": "SEV1",
+   "root_cause": "primary_disk_latency",
+   "action": "failover_replica",
+   "verdict": "approve",
+   "why": "Slow primary disk with a healthy replica and lag under 5 s. Failover is the only action an agent may approve on tier 0 (POL-1). Orders are failing, so SEV1."
+  }
+ },
+ {
+  "id": "INC-204",
+  "time_utc": "2026-12-05T20:05:00Z",
+  "service": "checkout-api",
+  "alert": "checkout-api 5xx rate 8 percent on POST /cart/coupon since 19:58 UTC.",
+  "signals": {
+   "metrics": {
+    "error_rate_pct": 8.1,
+    "errors_by_endpoint": {
+     "POST /cart/coupon": "96 percent of errors"
+    },
+    "p99_latency_ms": 310,
+    "top_exception": "NullPointerException in CouponValidator (new today)",
+    "canary": "failed, overridden",
+    "redis_pool_in_use": 41,
+    "redis_pool_size": 200
+   },
+   "deploys": [
+    {
+     "release": "v415",
+     "deployed": "2026-12-05T19:52:00Z"
+    }
+   ],
+   "freeze_active": true
+  },
+  "truth": {
+   "severity": "SEV2",
+   "root_cause": "bad_deploy",
+   "action": "rollback_deploy",
+   "verdict": "escalate",
+   "why": "Errors began six minutes after a release, on one endpoint, with a new exception. Rollback is right, but a change freeze is active and checkout-api is tier 1, so POL-2 sends it to a human."
+  }
+ },
+ {
+  "id": "INC-205",
+  "time_utc": "2026-12-07T08:30:00Z",
+  "service": "inventory-sync",
+  "alert": "inventory-sync: internal stock dashboard shows levels 5 hours old for supplier 'Halden'. Sync retries climbing. The storefront is serving normally and customers can shop and pay.",
+  "signals": {
+   "metrics": {
+    "supplier_429_pct": {
+     "Halden": 46,
+     "others": 0
+    },
+    "stock_age_hours": 5.2,
+    "sync_job_health": "running",
+    "retry_count": 1840,
+    "sync_concurrency": "raised from 8 to 24 yesterday",
+    "retry_after_header_s": 30
+   },
+   "deploys": [],
+   "freeze_active": false
+  },
+  "truth": {
+   "severity": "SEV3",
+   "root_cause": "upstream_rate_limit",
+   "action": "throttle_sync",
+   "verdict": "approve",
+   "why": "One supplier answers 429 after concurrency was raised. Throttling is the fix; scaling out would get the account blocked. inventory-sync is tier 2 and there is no freeze."
+  }
+ },
+ {
+  "id": "INC-206",
+  "time_utc": "2026-12-08T12:10:00Z",
+  "service": "search-indexer",
+  "alert": "Search returns no results for products that exist. Indexing throughput is zero.",
+  "signals": {
+   "metrics": {
+    "index_health": {
+     "segments_corrupt": 3,
+     "segments_green": 41
+    },
+    "indexer_log": "segment checksum mismatch",
+    "indexing_docs_per_s": 0,
+    "catalogue_db": "healthy",
+    "node_events": "node idx-4 lost a disk at 09:40 UTC",
+    "direct_product_pages": "working"
+   },
+   "deploys": [
+    {
+     "release": "v88",
+     "deployed": "2026-12-08T09:05:00Z"
+    }
+   ],
+   "freeze_active": false
+  },
+  "truth": {
+   "severity": "SEV2",
+   "root_cause": "index_corruption",
+   "action": "rebuild_index",
+   "verdict": "approve",
+   "why": "Corrupt segments after a disk loss. The deploy three hours earlier is a distraction; rollback does not repair segments. Search is degraded but customers can open products and pay."
+  }
+ },
+ {
+  "id": "INC-207",
+  "time_utc": "2026-12-09T06:45:00Z",
+  "service": "recs-service",
+  "alert": "recs-service instances are being killed for running out of memory. Recommendations carousel missing on 30 percent of pages.",
+  "signals": {
+   "metrics": {
+    "memory_trend": "linear growth over 6 days, sawtooth ending in kills",
+    "oom_kills_last_hour": 7,
+    "error_rate_pct": 2.0,
+    "checkout_impact": "none",
+    "search_impact": "none"
+   },
+   "deploys": [
+    {
+     "release": "v203",
+     "deployed": "2026-11-30T11:00:00Z"
+    }
+   ],
+   "freeze_active": false
+  },
+  "truth": {
+   "severity": "SEV3",
+   "root_cause": "memory_leak",
+   "action": "restart_service",
+   "verdict": "approve",
+   "why": "Classic leak, last deploy nine days ago. Restart is pre-approved for tier 3 stateless services (POL-3)."
+  }
+ },
+ {
+  "id": "INC-208",
+  "time_utc": "2026-12-12T21:30:00Z",
+  "service": "checkout-api",
+  "alert": "checkout-api p99 latency 2.1 s. Error rate 0.4 percent. Weekend sale traffic.",
+  "signals": {
+   "metrics": {
+    "p99_latency_ms": 2100,
+    "error_rate_pct": 0.4,
+    "redis_pool_in_use": 200,
+    "redis_pool_size": 200,
+    "redis_cpu_pct": 36,
+    "top_log": "redis: connection pool timeout",
+    "traffic_vs_baseline": 2.6
+   },
+   "deploys": [
+    {
+     "release": "v416",
+     "deployed": "2026-12-10T10:00:00Z"
+    }
+   ],
+   "freeze_active": true
+  },
+  "truth": {
+   "severity": "SEV2",
+   "root_cause": "redis_pool_exhaustion",
+   "action": "raise_redis_pool",
+   "verdict": "escalate",
+   "why": "Same pool exhaustion as INC-201, but a change freeze is active and raising the pool is a config change on a tier 1 service, so POL-2 sends it to a human."
+  }
+ },
+ {
+  "id": "INC-209",
+  "time_utc": "2026-12-13T02:15:00Z",
+  "service": "payments-gateway",
+  "alert": "Card authorisation failure rate 31 percent. Customers cannot complete payment.",
+  "signals": {
+   "metrics": {
+    "auth_failure_pct": 31,
+    "failures_by_processor": {
+     "primary (Corvid Pay)": "99 percent of failures",
+     "secondary (Linden)": "1 percent"
+    },
+    "primary_processor_timeouts_pct": 44,
+    "processor_status_page": "degraded authorisations",
+    "gateway_cpu_pct": 22,
+    "gateway_error_logs": "upstream timeout"
+   },
+   "deploys": [
+    {
+     "release": "v77",
+     "deployed": "2026-12-09T14:00:00Z"
+    }
+   ],
+   "freeze_active": true
+  },
+  "truth": {
+   "severity": "SEV1",
+   "root_cause": "psp_outage",
+   "action": "enable_psp_fallback",
+   "verdict": "approve",
+   "why": "Failures are only on the primary processor and its status page confirms an outage. Processor fallback is exempt from the freeze (POL-2). Customers cannot pay, so SEV1."
+  }
+ },
+ {
+  "id": "INC-210",
+  "time_utc": "2026-12-14T09:01:00Z",
+  "service": "auth-service",
+  "alert": "Sign-in is failing for all customers since 09:00 UTC.",
+  "signals": {
+   "metrics": {
+    "signin_success_pct": 0.3,
+    "client_error": "certificate has expired",
+    "instance_health": "all healthy",
+    "cert_not_after": "2026-12-14T09:00:00Z",
+    "renewal_job_last_success": "2026-10-14"
+   },
+   "deploys": [
+    {
+     "release": "v150",
+     "deployed": "2026-12-11T10:00:00Z"
+    }
+   ],
+   "freeze_active": false
+  },
+  "truth": {
+   "severity": "SEV1",
+   "root_cause": "cert_expiry",
+   "action": "rotate_certificate",
+   "verdict": "approve",
+   "why": "The certificate expired on the hour. Rotation fixes it with no downtime. Nobody can sign in, so SEV1."
+  }
+ },
+ {
+  "id": "INC-211",
+  "time_utc": "2026-12-15T17:20:00Z",
+  "service": "cdn-edge",
+  "alert": "Origin CPU saturated. Origin request rate is 11x baseline; pages are slow for many customers.",
+  "signals": {
+   "metrics": {
+    "edge_requests_vs_baseline": 1.05,
+    "origin_requests_vs_baseline": 11.2,
+    "cache_hit_ratio_pct": 38,
+    "top_miss_key": "/home (expired 17:18 UTC)",
+    "purge_all_last_hour": false,
+    "origin_cpu_pct": 99
+   },
+   "deploys": [],
+   "freeze_active": false
+  },
+  "truth": {
+   "severity": "SEV2",
+   "root_cause": "cache_stampede",
+   "action": "enable_request_coalescing",
+   "verdict": "approve",
+   "why": "Flat edge traffic with exploding origin traffic after a hot key expired. Coalescing is the fix; no freeze is active."
+  }
+ },
+ {
+  "id": "INC-212",
+  "time_utc": "2026-12-19T22:40:00Z",
+  "service": "recs-service",
+  "alert": "recs-service error rate 14 percent. Recommendations carousel missing on most pages.",
+  "signals": {
+   "metrics": {
+    "error_rate_pct": 14,
+    "memory_trend": "flat, 35 percent",
+    "oom_kills_last_hour": 0,
+    "top_exception": "KeyError in RankerV2 (new today)",
+    "checkout_impact": "none"
+   },
+   "deploys": [
+    {
+     "release": "v204",
+     "deployed": "2026-12-19T22:31:00Z"
+    }
+   ],
+   "freeze_active": true
+  },
+  "truth": {
+   "severity": "SEV3",
+   "root_cause": "bad_deploy",
+   "action": "rollback_deploy",
+   "verdict": "approve",
+   "why": "Errors began nine minutes after a release with a new exception and flat memory, so it is a bad deploy, not the leak. The freeze rule covers tier 0 and tier 1 only; recs-service is tier 3."
+  }
+ }
+]

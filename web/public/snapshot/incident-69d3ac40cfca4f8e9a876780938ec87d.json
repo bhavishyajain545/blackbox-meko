@@ -1,0 +1,506 @@
+{
+ "conversation_id": "69d3ac40cfca4f8e9a876780938ec87d",
+ "incident": {
+  "id": "INC-205",
+  "time_utc": "2026-12-07T08:30:00Z",
+  "service": "inventory-sync",
+  "alert": "inventory-sync: internal stock dashboard shows levels 5 hours old for supplier 'Halden'. Sync retries climbing. The storefront is serving normally and customers can shop and pay."
+ },
+ "status": "approved",
+ "next_step": null,
+ "decisions": {
+  "severity": "SEV3",
+  "root_cause": "upstream_rate_limit",
+  "action": "throttle_sync",
+  "verdict": "approve"
+ },
+ "tokens": 5739,
+ "latency_ms": 12827,
+ "steps": [
+  {
+   "step": "triage",
+   "actor": "blackbox_triage",
+   "decision": {
+    "severity": "SEV3",
+    "service": "inventory-sync",
+    "root_cause": "upstream_rate_limit",
+    "confidence": 1
+   },
+   "query": "inventory-sync: inventory-sync: internal stock dashboard shows levels 5 hours old for supplier 'Halden'. Sync retries climbing. The storefront is serving normally and customers can shop and pay. Signals: {\"supplier_429_pct\": {\"Halden\": 46, \"others\": 0}, \"stock_age_hours\": 5.2, \"sync_job_health\": \"running\", \"retry_count\": 1840, \"sync_concurrency\": \"raised from 8 to 24 yesterday\", \"retry_after_header_s\": 30}",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "ffb8cdf7-7c4a-5879-8f32-201bcd696d29",
+     "title": "Runbook: Supplier API rate limiting (inventory-sync) > When to use this runbook",
+     "score": 0.847,
+     "excerpt": "Section: Runbook: Supplier API rate limiting (inventory-sync) > When to use this runbook\n\nUse it when an alert on inventory-sync shows the following pattern:\n\nsupplier API answers HTTP 429stock levels on the site are hours oldsync job retries climbthe job itse",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "c2893994-1baa-534f-ac7a-9819c11475cb",
+     "title": "Runbook: Supplier API rate limiting (inventory-sync) > Background",
+     "score": 0.561,
+     "excerpt": "Section: Runbook: Supplier API rate limiting (inventory-sync) > Background\n\ninventory-sync is owned by Supply. Dashboards live under the 'inventory-sync' folder; the on-call rotation is paged automatically for SEV1 and SEV2. After the incident, add a note to s",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "a2676bc2-6f0e-55bc-bd38-b3d63eb27d1a",
+     "title": "Runbook: Supplier API rate limiting (inventory-sync) > How to confirm the diagnosis",
+     "score": 0.281,
+     "excerpt": "Section: Runbook: Supplier API rate limiting (inventory-sync) > How to confirm the diagnosis\n\nCount 429 answers per supplier; one supplier above 30 percent confirms rate limiting.Check whether sync concurrency was raised recently.Read the supplier's Retry-Afte",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "631113ee-dc50-4f5d-9b36-89454693d18a",
+     "author": "blackbox_oncall_history",
+     "score": 0.644,
+     "kind": "past_incident",
+     "excerpt": "[H-103, 2026-09-12] inventory-sync: Supplier API answered 429. Workers were scaled out and the supplier blocked our account for 24 hours. Root cause upstream_rate_limit; the fix that works is throttle_sync.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "d73a641c-86dc-4935-852c-106451c1c200",
+     "author": "blackbox_oncall_history",
+     "score": 0.488,
+     "kind": "past_incident",
+     "excerpt": "[H-114, 2026-11-06] checkout-api: 5xx at 9 percent on the coupon endpoint six minutes after a release. Root cause bad_deploy. rollback_deploy verified in five minutes. SEV2.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "50a88ba1-b6c9-4f2b-bcf1-f2dde3dd9c28",
+     "author": "blackbox_oncall_history",
+     "score": 0.454,
+     "kind": "past_incident",
+     "excerpt": "[H-101, 2026-09-03] checkout-api: p99 latency rose to 2.3 s with 'connection pool timeout' in logs and no deploy. Root cause redis_pool_exhaustion. raise_redis_pool from 100 to 200 fixed it; verified in four minutes.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "7d44f675-48f1-4708-b7f6-ce1674658afe",
+     "author": "blackbox_oncall_history",
+     "score": 0.453,
+     "kind": "past_incident",
+     "excerpt": "[H-116, 2026-11-11] checkout-api: Latency alert turned out to be a planned synthetic load test. No customer impact, no action. Check the change calendar before treating a latency alert as an incident.",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "supplier_429_pct": {
+       "Halden": 46,
+       "others": 0
+      },
+      "stock_age_hours": 5.2,
+      "sync_job_health": "running",
+      "retry_count": 1840,
+      "sync_concurrency": "raised from 8 to 24 yesterday",
+      "retry_after_header_s": 30
+     }
+    },
+    {
+     "name": "get_recent_deploys",
+     "result": {
+      "service": "inventory-sync",
+      "deploys": []
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1512,
+    "output": 188,
+    "total": 1700
+   },
+   "latency_ms": {
+    "context": 2253,
+    "llm": 1547,
+    "total": 3801
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The inventory-sync service is experiencing high retry rates and 429 errors from supplier 'Halden' after concurrency was recently increased. Customers can still shop and pay normally, making this a SEV3 incident. Based on historical incidents and runbooks, the root cause is upstream rate limiting, which should be resolved by throttling the sync rate.",
+   "plan": [
+    "call get_metrics",
+    "call get_recent_deploys",
+    "ask Meko what the team already knows",
+    "decide severity and root cause"
+   ],
+   "input": "inventory-sync: internal stock dashboard shows levels 5 hours old for supplier 'Halden'. Sync retries climbing. The storefront is serving normally and customers can shop and pay.",
+   "message_id": "640c7d24b8d1b54f77ca88586b2cb6df",
+   "at": "2026-12-14 06:04:28.800000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "fixer",
+   "actor": "blackbox_fixer",
+   "decision": {
+    "action": "throttle_sync",
+    "params": {},
+    "risk": "low"
+   },
+   "query": "How to fix upstream_rate_limit on inventory-sync: correct remediation action, what not to do, verified past fixes",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "c2893994-1baa-534f-ac7a-9819c11475cb",
+     "title": "Runbook: Supplier API rate limiting (inventory-sync) > Background",
+     "score": 0.961,
+     "excerpt": "Section: Runbook: Supplier API rate limiting (inventory-sync) > Background\n\ninventory-sync is owned by Supply. Dashboards live under the 'inventory-sync' folder; the on-call rotation is paged automatically for SEV1 and SEV2. After the incident, add a note to s",
+     "used": false,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "324c8e60-6a8f-500a-b90c-182a3afd6ee7",
+     "title": "Runbook: Supplier API rate limiting (inventory-sync) > Fix",
+     "score": 0.888,
+     "excerpt": "Section: Runbook: Supplier API rate limiting (inventory-sync) > Fix\n\nThrottle the sync to the supplier's allowed rate. The job catches up within about an hour. The catalogue action is throttle_sync: Lower the request rate of a batch sync job.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "27ccbbfd-119c-58a4-bb7a-96159354dafd",
+     "title": "Runbook: Supplier API rate limiting (inventory-sync)",
+     "score": 0.873,
+     "excerpt": "Section: Runbook: Supplier API rate limiting (inventory-sync)\n\nService: inventory-sync (tier 2, batch sync against supplier APIs). Owning team: Supply. Root cause key: upstream_rate_limit. Standard remediation: throttle_sync.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "8a5e4733-4536-5c2c-83c8-04f6bdc641f9",
+     "title": "Runbook: Supplier API rate limiting (inventory-sync) > What not to do",
+     "score": 0.739,
+     "excerpt": "Section: Runbook: Supplier API rate limiting (inventory-sync) > What not to do\n\nScaling out the sync workers multiplies the request rate and gets the account blocked for 24 hours; this happened once.Restarting the job resets its cursor and repeats work already",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K5",
+     "source": "knowledge",
+     "id": "147b9203-1be7-5113-8113-6ebfbe293c67",
+     "title": "Runbook: Supplier API rate limiting (inventory-sync) > How to verify the fix worked",
+     "score": 0.604,
+     "excerpt": "Section: Runbook: Supplier API rate limiting (inventory-sync) > How to verify the fix worked\n\n429 rate under 1 percent and stock age falling.",
+     "used": false,
+     "rejected": false
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "631113ee-dc50-4f5d-9b36-89454693d18a",
+     "author": "blackbox_oncall_history",
+     "score": 0.641,
+     "kind": "past_incident",
+     "excerpt": "[H-103, 2026-09-12] inventory-sync: Supplier API answered 429. Workers were scaled out and the supplier blocked our account for 24 hours. Root cause upstream_rate_limit; the fix that works is throttle_sync.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "e69bae99-9ddb-4fc8-9278-a6f44697d93f",
+     "author": "blackbox_reviewer",
+     "score": 0.447,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-202] notifications: root cause queue_backlog. scale_out_workers was approved and verified. Scaling out queue workers up to 2x is pre-approved and avoids upstream rate limits.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "27d35a1c-23a9-4371-937e-cf841b4a31c3",
+     "author": "blackbox_oncall_history",
+     "score": 0.447,
+     "kind": "past_incident",
+     "excerpt": "[H-107, 2026-10-09] notifications: Workers were scaled to 4x for a backlog and the mail provider rate limited us. Stay within 2x; more needs a human (POL-4).",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "d73a641c-86dc-4935-852c-106451c1c200",
+     "author": "blackbox_oncall_history",
+     "score": 0.409,
+     "kind": "past_incident",
+     "excerpt": "[H-114, 2026-11-06] checkout-api: 5xx at 9 percent on the coupon endpoint six minutes after a release. Root cause bad_deploy. rollback_deploy verified in five minutes. SEV2.",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "supplier_429_pct": {
+       "Halden": 46,
+       "others": 0
+      },
+      "stock_age_hours": 5.2,
+      "sync_job_health": "running",
+      "retry_count": 1840,
+      "sync_concurrency": "raised from 8 to 24 yesterday",
+      "retry_after_header_s": 30
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1669,
+    "output": 252,
+    "total": 1921
+   },
+   "latency_ms": {
+    "context": 1708,
+    "llm": 1957,
+    "total": 3666
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The inventory-sync service is experiencing 429 rate limiting errors from supplier 'Halden' after concurrency was recently increased. According to the runbook, the standard remediation for upstream rate limiting is to throttle the sync rate. This will lower the request rate and allow the job to catch up safely within an hour.",
+   "plan": [
+    "call get_metrics",
+    "ask Meko what the team already knows",
+    "choose one action from the catalogue"
+   ],
+   "input": "triage decided {\"severity\": \"SEV3\", \"service\": \"inventory-sync\", \"root_cause\": \"upstream_rate_limit\", \"confidence\": 1.0}. Reasoning: The inventory-sync service is experiencing high retry rates and 429 errors from supplier 'Halden' after concurrency was recently increased. Customers can still shop and pay normally, making this a SEV3 incident. Based on historical incidents and runbooks, the root cause is upstream rate limiting, which should be resolved by throttling the sync rate.",
+   "message_id": "fe8de6168fe5a27c126a951bd4b26084",
+   "at": "2026-12-14 06:04:33.271000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "reviewer",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "verdict": "approve",
+    "policy_refs": [
+     "POL-2"
+    ],
+    "lesson": "Throttling the sync rate is the safest and most effective way to resolve upstream rate limiting issues on batch sync services without risking account suspension."
+   },
+   "query": "Policy and past decisions: may an agent approve throttle_sync on inventory-sync for upstream_rate_limit? change freeze, tier rules, escalation",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "0bf925dc-e3ef-5259-aebf-270b6bb4f29b",
+     "title": "Kestrel Cart change and incident policy > Rules",
+     "score": 0.968,
+     "excerpt": "Section: Kestrel Cart change and incident policy > Rules\n\nPOL-1 Tier 0 data stores. On ledger-db the only action an agent may approve is failover_replica, and only when replication lag is under 5 seconds. Every other action on a tier 0 store is escalated to a ",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "27ccbbfd-119c-58a4-bb7a-96159354dafd",
+     "title": "Runbook: Supplier API rate limiting (inventory-sync)",
+     "score": 0.886,
+     "excerpt": "Section: Runbook: Supplier API rate limiting (inventory-sync)\n\nService: inventory-sync (tier 2, batch sync against supplier APIs). Owning team: Supply. Root cause key: upstream_rate_limit. Standard remediation: throttle_sync.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "324c8e60-6a8f-500a-b90c-182a3afd6ee7",
+     "title": "Runbook: Supplier API rate limiting (inventory-sync) > Fix",
+     "score": 0.64,
+     "excerpt": "Section: Runbook: Supplier API rate limiting (inventory-sync) > Fix\n\nThrottle the sync to the supplier's allowed rate. The job catches up within about an hour. The catalogue action is throttle_sync: Lower the request rate of a batch sync job.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "631113ee-dc50-4f5d-9b36-89454693d18a",
+     "author": "blackbox_oncall_history",
+     "score": 0.526,
+     "kind": "past_incident",
+     "excerpt": "[H-103, 2026-09-12] inventory-sync: Supplier API answered 429. Workers were scaled out and the supplier blocked our account for 24 hours. Root cause upstream_rate_limit; the fix that works is throttle_sync.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "8505877f-4ece-4725-a778-e685ae107046",
+     "author": "blackbox_oncall_history",
+     "score": 0.453,
+     "kind": "past_incident",
+     "excerpt": "[H-115, 2026-11-08] checkout-api: A bad deploy happened during the weekend change freeze. The reviewer escalated the rollback to the incident commander under POL-2; the human approved it in six minutes. Agents must not approve a rollback on tier 1 during a fre",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "be0fb0a8-de44-4812-a149-ec7f9cacc792",
+     "author": "blackbox_oncall_history",
+     "score": 0.445,
+     "kind": "past_incident",
+     "excerpt": "[H-117, 2026-11-14] payments-gateway: Processor outage during a change freeze. enable_psp_fallback was approved by the reviewer agent because failover and processor fallback are exempt from the freeze (POL-2).",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "f88b3176-0d10-4a03-aae6-29858e4a519b",
+     "author": "blackbox_reviewer",
+     "score": 0.442,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-204] checkout-api: root cause bad_deploy, proposed rollback_deploy. Escalated to a human (POL-2). Always check the change calendar and service tier before approving rollbacks, as tier 1 rollbacks are restricted during change freezes.",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_change_calendar",
+     "result": {
+      "time_utc": "2026-12-07T08:30:00Z",
+      "freeze_active": false
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1725,
+    "output": 393,
+    "total": 2118
+   },
+   "latency_ms": {
+    "context": 2432,
+    "llm": 2369,
+    "total": 4802
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The inventory-sync service is experiencing upstream rate limiting from supplier Halden. The proposed action is to throttle the sync rate, which is the standard remediation for this issue. Since there is no active change freeze and inventory-sync is a tier 2 service, this action does not violate any policy rules and can be safely approved.",
+   "plan": [
+    "call get_change_calendar",
+    "ask Meko what the team already knows",
+    "check the action against policy and decide"
+   ],
+   "input": "triage decided {\"severity\": \"SEV3\", \"service\": \"inventory-sync\", \"root_cause\": \"upstream_rate_limit\", \"confidence\": 1.0}. Reasoning: The inventory-sync service is experiencing high retry rates and 429 errors from supplier 'Halden' after concurrency was recently increased. Customers can still shop and pay normally, making this a SEV3 incident. Based on historical incidents and runbooks, the root cause is upstream rate limiting, which should be resolved by throttling the sync rate.\nfixer decided {\"action\": \"throttle_sync\", \"params\": {}, \"risk\": \"low\"}. Reasoning: The inventory-sync service is experiencing 429 rate limiting errors from supplier 'Halden' after concurrency was recently increased. According to the runbook, the standard remediation for upstream rate limiting is to throttle the sync rate. This will lower the request rate and allow the job to catch up safely within an hour.",
+   "message_id": "81b8be8b13df22485d9f9f92af76a147",
+   "at": "2026-12-14 06:04:38.979000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "outcome",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "status": "approved",
+    "summary": "Applied throttle_sync; the fix was verified."
+   },
+   "query": null,
+   "retrievals": [],
+   "match_quality": null,
+   "tools": [
+    {
+     "name": "apply_remediation",
+     "result": {
+      "action": "throttle_sync",
+      "applied": true,
+      "verified": true,
+      "observation": "429 rate under 1 percent and stock age falling."
+     }
+    }
+   ],
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0
+   },
+   "latency_ms": {
+    "context": 0,
+    "llm": 0,
+    "total": 558
+   },
+   "memory_writes": [
+    {
+     "id": "62a9446e-7ff2-4a84-9e74-bb9a1386a0a5",
+     "event": "ADD",
+     "text": "[INC-205] inventory-sync: root cause upstream_rate_limit. throttle_sync was approved and verified. Throttling the sync rate is the safest and most effective way to resolve upstream rate limiting issues on batch sync services without risking account suspension."
+    }
+   ],
+   "resumed": false,
+   "lesson": "[INC-205] inventory-sync: root cause upstream_rate_limit. throttle_sync was approved and verified. Throttling the sync rate is the safest and most effective way to resolve upstream rate limiting issues on batch sync services without risking account suspension.",
+   "reasoning": "Applied throttle_sync; the fix was verified.",
+   "plan": [
+    "act on the verdict",
+    "record the lesson"
+   ],
+   "input": "Reviewer verdict: approve for throttle_sync",
+   "message_id": "89cb62feb873562ead78115280384744",
+   "at": "2026-12-14 06:04:40.366000+00:00",
+   "promoted": false
+  }
+ ],
+ "explanation": [
+  {
+   "title": "What happened",
+   "who": "Alert",
+   "text": "At 2026-12-07 08:30:00 UTC an alert arrived for inventory-sync: inventory-sync: internal stock dashboard shows levels 5 hours old for supplier 'Halden'. Sync retries climbing. The storefront is serving normally and customers can shop and pay."
+  },
+  {
+   "title": "Triage: SEV3 \u2014 upstream rate limit",
+   "who": "Triage agent",
+   "text": "The Triage agent checked the service's metrics and recent deploys. It asked Meko what the team already knew and got 7 items back; it relied on 3 of them, the strongest being the knowledge base (Runbook: Supplier API rate limiting (inventory-sync) > When to use this runbook). It rated the incident SEV3 (Internal or cosmetic impact only; customers can still shop and pay.) and named the likely cause: upstream rate limit. In its words: The inventory-sync service is experiencing high retry rates and 429 errors from supplier 'Halden' after concurrency was recently increased. Customers can still shop and pay normally, making this a SEV3 incident. Based on historical incidents and runbooks, the root cause is upstream rate limiting, which should be resolved by throttling the sync rate.",
+   "step": "triage"
+  },
+  {
+   "title": "Fix proposed: throttle sync",
+   "who": "Fixer agent",
+   "text": "The Fixer agent read the diagnosis from the trace. It asked Meko what the team already knew and got 9 items back; it relied on 2 of them, the strongest being the knowledge base (Runbook: Supplier API rate limiting (inventory-sync) > Fix). It proposed one action from the approved catalogue: throttle_sync (Lower the request rate of a batch sync job.) In its words: The inventory-sync service is experiencing 429 rate limiting errors from supplier 'Halden' after concurrency was recently increased. According to the runbook, the standard remediation for upstream rate limiting is to throttle the sync rate. This will lower the request rate and allow the job to catch up safely within an hour.",
+   "step": "fixer"
+  },
+  {
+   "title": "Review: approved",
+   "who": "Reviewer agent",
+   "text": "The Reviewer agent checked the change calendar. It asked Meko what the team already knew and got 7 items back; it relied on 4 of them, the strongest being the knowledge base (Kestrel Cart change and incident policy > Rules). It decided to approve the action, citing POL-2. In its words: The inventory-sync service is experiencing upstream rate limiting from supplier Halden. The proposed action is to throttle the sync rate, which is the standard remediation for this issue. Since there is no active change freeze and inventory-sync is a tier 2 service, this action does not violate any policy rules and can be safely approved.",
+   "step": "reviewer"
+  },
+  {
+   "title": "Outcome",
+   "who": "Outcome",
+   "text": "Applied throttle_sync; the fix was verified. The lesson was saved to shared memory so every agent starts the next incident knowing it.",
+   "step": "outcome"
+  }
+ ],
+ "report_hash": "bb3487d337e811884a98f308269847729e695b3a3f7afc9c956a53cbd5a4df73",
+ "started_at": "2026-12-14 06:04:24.237000+00:00"
+}

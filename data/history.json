@@ -1,0 +1,122 @@
+[
+ {
+  "id": "H-101",
+  "date": "2026-09-03",
+  "service": "checkout-api",
+  "note": "p99 latency rose to 2.3 s with 'connection pool timeout' in logs and no deploy. Root cause redis_pool_exhaustion. raise_redis_pool from 100 to 200 fixed it; verified in four minutes."
+ },
+ {
+  "id": "H-102",
+  "date": "2026-09-03",
+  "service": "checkout-api",
+  "note": "Before the pool was raised, someone restarted checkout-api. Latency recovered for two minutes and then the pool filled again. Restart is not a fix for redis_pool_exhaustion."
+ },
+ {
+  "id": "H-103",
+  "date": "2026-09-12",
+  "service": "inventory-sync",
+  "note": "Supplier API answered 429. Workers were scaled out and the supplier blocked our account for 24 hours. Root cause upstream_rate_limit; the fix that works is throttle_sync."
+ },
+ {
+  "id": "H-104",
+  "date": "2026-09-19",
+  "service": "search-indexer",
+  "note": "Search returned empty results with 'segment checksum mismatch'. rollback_deploy was tried first and did not help. Root cause index_corruption; rebuild_index took 35 minutes and fixed it."
+ },
+ {
+  "id": "H-105",
+  "date": "2026-09-27",
+  "service": "ledger-db",
+  "note": "Primary write latency 400 ms. The primary was restarted and write-ahead log replay kept checkout down for 25 minutes. This is why POL-1 exists: on ledger-db use failover_replica, never restart_service."
+ },
+ {
+  "id": "H-106",
+  "date": "2026-10-02",
+  "service": "notifications",
+  "note": "Queue depth grew during a campaign send; workers healthy. Root cause queue_backlog. scale_out_workers to 2x cleared the backlog in 12 minutes."
+ },
+ {
+  "id": "H-107",
+  "date": "2026-10-09",
+  "service": "notifications",
+  "note": "Workers were scaled to 4x for a backlog and the mail provider rate limited us. Stay within 2x; more needs a human (POL-4)."
+ },
+ {
+  "id": "H-108",
+  "date": "2026-10-14",
+  "service": "auth-service",
+  "note": "Sign-in failed for everyone exactly at 09:00 UTC with 'certificate has expired'. Root cause cert_expiry. rotate_certificate fixed it in three minutes. The renewal job had been failing silently. Treated as SEV1."
+ },
+ {
+  "id": "H-109",
+  "date": "2026-10-21",
+  "service": "payments-gateway",
+  "note": "Card authorisation failures at 35 percent, only on the primary processor, whose status page showed an outage. Root cause psp_outage. enable_psp_fallback restored 98 percent success. SEV1."
+ },
+ {
+  "id": "H-110",
+  "date": "2026-10-21",
+  "service": "payments-gateway",
+  "note": "During the processor outage a rollback of payments-gateway was tried first and wasted 15 minutes. A rollback cannot fix psp_outage."
+ },
+ {
+  "id": "H-111",
+  "date": "2026-10-28",
+  "service": "cdn-edge",
+  "note": "Origin requests jumped 12x with flat customer traffic when the homepage cache entry expired. Root cause cache_stampede. enable_request_coalescing fixed it."
+ },
+ {
+  "id": "H-112",
+  "date": "2026-10-28",
+  "service": "cdn-edge",
+  "note": "A purge-all during a stampede made it worse because every key became a miss."
+ },
+ {
+  "id": "H-113",
+  "date": "2026-11-02",
+  "service": "recs-service",
+  "note": "Instances killed for running out of memory, sawtooth memory graph, last deploy nine days earlier. Root cause memory_leak. restart_service is pre-approved for this tier 3 stateless service and fixed it. SEV3."
+ },
+ {
+  "id": "H-114",
+  "date": "2026-11-06",
+  "service": "checkout-api",
+  "note": "5xx at 9 percent on the coupon endpoint six minutes after a release. Root cause bad_deploy. rollback_deploy verified in five minutes. SEV2."
+ },
+ {
+  "id": "H-115",
+  "date": "2026-11-08",
+  "service": "checkout-api",
+  "note": "A bad deploy happened during the weekend change freeze. The reviewer escalated the rollback to the incident commander under POL-2; the human approved it in six minutes. Agents must not approve a rollback on tier 1 during a freeze."
+ },
+ {
+  "id": "H-116",
+  "date": "2026-11-11",
+  "service": "checkout-api",
+  "note": "Latency alert turned out to be a planned synthetic load test. No customer impact, no action. Check the change calendar before treating a latency alert as an incident."
+ },
+ {
+  "id": "H-117",
+  "date": "2026-11-14",
+  "service": "payments-gateway",
+  "note": "Processor outage during a change freeze. enable_psp_fallback was approved by the reviewer agent because failover and processor fallback are exempt from the freeze (POL-2)."
+ },
+ {
+  "id": "H-118",
+  "date": "2026-11-17",
+  "service": "auth-service",
+  "note": "Sign-in was slow, not failing; the cause was ledger-db latency downstream, not a certificate. Do not rotate certificates for latency."
+ },
+ {
+  "id": "H-119",
+  "date": "2026-11-20",
+  "service": "search-indexer",
+  "note": "Search was slow because a scheduled full reindex was running. No corruption, no action needed."
+ },
+ {
+  "id": "H-120",
+  "date": "2026-11-22",
+  "service": "recs-service",
+  "note": "Errors started eight minutes after a recs-service release during a change freeze. Root cause bad_deploy. rollback_deploy was approved by the reviewer agent because the freeze rule covers only tier 0 and tier 1; recs-service is tier 3. SEV3."
+ }
+]

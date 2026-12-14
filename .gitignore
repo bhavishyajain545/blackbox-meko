@@ -1,0 +1,14 @@
+.env
+node_modules/
+__pycache__/
+.venv/
+web/dist/
+web/dist-static/
+*.pyc
+.pytest_cache/
+demo/raw/
+demo/audio/
+demo/.profile/
+results/dev-bench.json
+results/*.log
+demo/timeline.json

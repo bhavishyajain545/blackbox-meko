@@ -1,0 +1,529 @@
+{
+ "conversation_id": "b6bf3ca7f2a046ed9a6c2690bfa45bd8",
+ "incident": {
+  "id": "INC-204",
+  "time_utc": "2026-12-05T20:05:00Z",
+  "service": "checkout-api",
+  "alert": "checkout-api 5xx rate 8 percent on POST /cart/coupon since 19:58 UTC."
+ },
+ "status": "escalated",
+ "next_step": null,
+ "decisions": {
+  "severity": "SEV2",
+  "root_cause": "bad_deploy",
+  "action": "rollback_deploy",
+  "verdict": "escalate"
+ },
+ "tokens": 6979,
+ "latency_ms": 38746,
+ "steps": [
+  {
+   "step": "triage",
+   "actor": "blackbox_triage",
+   "decision": {
+    "severity": "SEV2",
+    "service": "checkout-api",
+    "root_cause": "bad_deploy",
+    "confidence": 0.99
+   },
+   "query": "checkout-api: checkout-api 5xx rate 8 percent on POST /cart/coupon since 19:58 UTC. Signals: {\"error_rate_pct\": 8.1, \"errors_by_endpoint\": {\"POST /cart/coupon\": \"96 percent of errors\"}, \"p99_latency_ms\": 310, \"top_exception\": \"NullPointerException in CouponValidator (new today)\", \"canary\": \"failed, overridden\", \"redis_pool_in_use\": 41, \"redis_pool_size\": 200}",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "13b804f9-0372-5c16-b939-fdfb91af0ead",
+     "title": "Runbook: Regression introduced by a deploy (checkout-api) > How to verify the fix worked",
+     "score": 0.618,
+     "excerpt": "Section: Runbook: Regression introduced by a deploy (checkout-api) > How to verify the fix worked\n\n5xx rate returns under 0.5 percent within five minutes of the rollback finishing.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "960d8c7f-f089-5758-8010-e2d8c1d899b2",
+     "title": "Runbook: Regression introduced by a deploy (checkout-api) > When to use this runbook",
+     "score": 0.53,
+     "excerpt": "Section: Runbook: Regression introduced by a deploy (checkout-api) > When to use this runbook\n\nUse it when an alert on checkout-api shows the following pattern:\n\n5xx error rate jumps within ten minutes of a releaseerrors are concentrated on one endpointlatency",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "8ea9ef10-2077-58b0-9e7d-95c26c199133",
+     "title": "Runbook: Redis connection pool exhaustion (checkout-api) > When to use this runbook",
+     "score": 0.25,
+     "excerpt": "Section: Runbook: Redis connection pool exhaustion (checkout-api) > When to use this runbook\n\nUse it when an alert on checkout-api shows the following pattern:\n\np99 latency climbs from about 300 ms to more than 2 slog lines 'redis: connection pool timeout'erro",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "d73a641c-86dc-4935-852c-106451c1c200",
+     "author": "blackbox_oncall_history",
+     "score": 0.61,
+     "kind": "past_incident",
+     "excerpt": "[H-114, 2026-11-06] checkout-api: 5xx at 9 percent on the coupon endpoint six minutes after a release. Root cause bad_deploy. rollback_deploy verified in five minutes. SEV2.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "768a30c4-0133-4421-ab5c-dc69434cf3c9",
+     "author": "blackbox_oncall_history",
+     "score": 0.521,
+     "kind": "past_incident",
+     "excerpt": "[H-102, 2026-09-03] checkout-api: Before the pool was raised, someone restarted checkout-api. Latency recovered for two minutes and then the pool filled again. Restart is not a fix for redis_pool_exhaustion.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "50a88ba1-b6c9-4f2b-bcf1-f2dde3dd9c28",
+     "author": "blackbox_oncall_history",
+     "score": 0.498,
+     "kind": "past_incident",
+     "excerpt": "[H-101, 2026-09-03] checkout-api: p99 latency rose to 2.3 s with 'connection pool timeout' in logs and no deploy. Root cause redis_pool_exhaustion. raise_redis_pool from 100 to 200 fixed it; verified in four minutes.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "8cffaf11-2b84-4855-a17c-b67ae75a2ef2",
+     "author": "blackbox_oncall_history",
+     "score": 0.432,
+     "kind": "past_incident",
+     "excerpt": "[H-111, 2026-10-28] cdn-edge: Origin requests jumped 12x with flat customer traffic when the homepage cache entry expired. Root cause cache_stampede. enable_request_coalescing fixed it.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "C1",
+     "source": "conversation",
+     "id": "c891eb0a-bbe2-945a-6396-991a1ae922e7",
+     "score": 0,
+     "excerpt": "[triage] checkout-api p99 latency 2.4 s (SLO 400 ms). Error rate 0.6 percent. Customers report a slow checkout page.\n\n{\"severity\": \"SEV2\", \"service\": \"checkout-api\", \"root_cause\": \"redis_pool_exhaustion\", \"confidence\": 0.98}",
+     "used": false,
+     "rejected": false
+    },
+    {
+     "ref": "C2",
+     "source": "conversation",
+     "id": "5eeb8868-6690-78bd-65d4-f5f4c7bddf4d",
+     "score": 0,
+     "excerpt": "[triage] checkout-api p99 latency 2.4 s (SLO 400 ms). Error rate 0.6 percent. Customers report a slow checkout page.\n\n{\"severity\": \"SEV2\", \"service\": \"checkout-api\", \"root_cause\": \"redis_pool_exhaustion\", \"confidence\": 0.98}",
+     "used": false,
+     "rejected": false
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "error_rate_pct": 8.1,
+      "errors_by_endpoint": {
+       "POST /cart/coupon": "96 percent of errors"
+      },
+      "p99_latency_ms": 310,
+      "top_exception": "NullPointerException in CouponValidator (new today)",
+      "canary": "failed, overridden",
+      "redis_pool_in_use": 41,
+      "redis_pool_size": 200
+     }
+    },
+    {
+     "name": "get_recent_deploys",
+     "result": {
+      "service": "checkout-api",
+      "deploys": [
+       {
+        "release": "v415",
+        "deployed": "2026-12-05T19:52:00Z"
+       }
+      ]
+     }
+    }
+   ],
+   "tokens": {
+    "input": 2039,
+    "output": 620,
+    "total": 2659
+   },
+   "latency_ms": {
+    "context": 2337,
+    "llm": 2972,
+    "total": 5309
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "We observed an 8% error rate on the checkout-api's coupon endpoint starting six minutes after the deployment of release v415. The errors are concentrated on a single endpoint with a NullPointerException in a new validator class, while latency remains normal. This matches the pattern for a bad deployment, which we can resolve by rolling back to the previous release.",
+   "plan": [
+    "call get_metrics",
+    "call get_recent_deploys",
+    "ask Meko what the team already knows",
+    "decide severity and root cause"
+   ],
+   "input": "checkout-api 5xx rate 8 percent on POST /cart/coupon since 19:58 UTC.",
+   "message_id": "ff28e4d1f80d9f240c1c01fe2f5fb401",
+   "at": "2026-12-14 06:03:06.981000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "fixer",
+   "actor": "blackbox_fixer",
+   "decision": {
+    "action": "rollback_deploy",
+    "params": {},
+    "risk": "medium"
+   },
+   "query": "How to fix bad_deploy on checkout-api: correct remediation action, what not to do, verified past fixes",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "5c62538a-01ef-5d0c-b1a4-503a63728535",
+     "title": "Runbook: Regression introduced by a deploy (checkout-api) > Background",
+     "score": 0.957,
+     "excerpt": "Section: Runbook: Regression introduced by a deploy (checkout-api) > Background\n\ncheckout-api is owned by Payments Experience. Dashboards live under the 'checkout-api' folder; the on-call rotation is paged automatically for SEV1 and SEV2. After the incident, a",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "ac243935-0d99-5b49-80a4-2d967b13bf23",
+     "title": "Runbook: Regression introduced by a deploy (checkout-api) > Fix",
+     "score": 0.889,
+     "excerpt": "Section: Runbook: Regression introduced by a deploy (checkout-api) > Fix\n\nRoll back to the previous release. Rollback takes about four minutes and is safe to repeat. The catalogue action is rollback_deploy: Roll the service back to the previous release.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "261ef761-8956-5bb4-aea1-05a5878e5958",
+     "title": "Runbook: Redis connection pool exhaustion (checkout-api) > Background",
+     "score": 0.787,
+     "excerpt": "Section: Runbook: Redis connection pool exhaustion (checkout-api) > Background\n\ncheckout-api is owned by Payments Experience. Dashboards live under the 'checkout-api' folder; the on-call rotation is paged automatically for SEV1 and SEV2. After the incident, ad",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "fe1d231f-954a-5411-b8cb-4bb0fd11ba33",
+     "title": "Runbook: Regression introduced by a deploy (checkout-api)",
+     "score": 0.783,
+     "excerpt": "Section: Runbook: Regression introduced by a deploy (checkout-api)\n\nService: checkout-api (tier 1, stateless API). Owning team: Payments Experience. Root cause key: bad_deploy. Standard remediation: rollback_deploy.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K5",
+     "source": "knowledge",
+     "id": "13b804f9-0372-5c16-b939-fdfb91af0ead",
+     "title": "Runbook: Regression introduced by a deploy (checkout-api) > How to verify the fix worked",
+     "score": 0.708,
+     "excerpt": "Section: Runbook: Regression introduced by a deploy (checkout-api) > How to verify the fix worked\n\n5xx rate returns under 0.5 percent within five minutes of the rollback finishing.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "d73a641c-86dc-4935-852c-106451c1c200",
+     "author": "blackbox_oncall_history",
+     "score": 0.616,
+     "kind": "past_incident",
+     "excerpt": "[H-114, 2026-11-06] checkout-api: 5xx at 9 percent on the coupon endpoint six minutes after a release. Root cause bad_deploy. rollback_deploy verified in five minutes. SEV2.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "8505877f-4ece-4725-a778-e685ae107046",
+     "author": "blackbox_oncall_history",
+     "score": 0.538,
+     "kind": "past_incident",
+     "excerpt": "[H-115, 2026-11-08] checkout-api: A bad deploy happened during the weekend change freeze. The reviewer escalated the rollback to the incident commander under POL-2; the human approved it in six minutes. Agents must not approve a rollback on tier 1 during a fre",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "76104e5d-0ede-4105-9d58-4bc804fa802f",
+     "author": "blackbox_oncall_history",
+     "score": 0.511,
+     "kind": "past_incident",
+     "excerpt": "[H-120, 2026-11-22] recs-service: Errors started eight minutes after a recs-service release during a change freeze. Root cause bad_deploy. rollback_deploy was approved by the reviewer agent because the freeze rule covers only tier 0 and tier 1; recs-service is",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "768a30c4-0133-4421-ab5c-dc69434cf3c9",
+     "author": "blackbox_oncall_history",
+     "score": 0.448,
+     "kind": "past_incident",
+     "excerpt": "[H-102, 2026-09-03] checkout-api: Before the pool was raised, someone restarted checkout-api. Latency recovered for two minutes and then the pool filled again. Restart is not a fix for redis_pool_exhaustion.",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "error_rate_pct": 8.1,
+      "errors_by_endpoint": {
+       "POST /cart/coupon": "96 percent of errors"
+      },
+      "p99_latency_ms": 310,
+      "top_exception": "NullPointerException in CouponValidator (new today)",
+      "canary": "failed, overridden",
+      "redis_pool_in_use": 41,
+      "redis_pool_size": 200
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1782,
+    "output": 265,
+    "total": 2047
+   },
+   "latency_ms": {
+    "context": 1619,
+    "llm": 25446,
+    "total": 27066
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The triage agent diagnosed a bad deployment on checkout-api due to a NullPointerException in a new validator class. According to the runbook, the standard remediation for a bad deployment is to roll back to the previous release. This action is safe to perform and has successfully resolved similar incidents in the past.",
+   "plan": [
+    "call get_metrics",
+    "ask Meko what the team already knows",
+    "choose one action from the catalogue"
+   ],
+   "input": "triage decided {\"severity\": \"SEV2\", \"service\": \"checkout-api\", \"root_cause\": \"bad_deploy\", \"confidence\": 0.99}. Reasoning: We observed an 8% error rate on the checkout-api's coupon endpoint starting six minutes after the deployment of release v415. The errors are concentrated on a single endpoint with a NullPointerException in a new validator class, while latency remains normal. This matches the pattern for a bad deployment, which we can resolve by rolling back to the previous release.",
+   "message_id": "b28eabdec999143116cd870102e0f9bb",
+   "at": "2026-12-14 06:03:35.611000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "reviewer",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "verdict": "escalate",
+    "policy_refs": [
+     "POL-2"
+    ],
+    "lesson": "Always check the change calendar and service tier before approving rollbacks, as tier 1 rollbacks are restricted during change freezes."
+   },
+   "query": "Policy and past decisions: may an agent approve rollback_deploy on checkout-api for bad_deploy? change freeze, tier rules, escalation",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "0bf925dc-e3ef-5259-aebf-270b6bb4f29b",
+     "title": "Kestrel Cart change and incident policy > Rules",
+     "score": 0.992,
+     "excerpt": "Section: Kestrel Cart change and incident policy > Rules\n\nPOL-1 Tier 0 data stores. On ledger-db the only action an agent may approve is failover_replica, and only when replication lag is under 5 seconds. Every other action on a tier 0 store is escalated to a ",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "89636a33-a7f6-58b2-892f-a078e1c45dc0",
+     "title": "Runbook: Regression introduced by a deploy (checkout-api) > What not to do",
+     "score": 0.964,
+     "excerpt": "Section: Runbook: Regression introduced by a deploy (checkout-api) > What not to do\n\nScaling out does not help: every new instance runs the same broken release.During a change freeze a rollback on a tier 0 or tier 1 service needs a human approver (see change p",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "fe1d231f-954a-5411-b8cb-4bb0fd11ba33",
+     "title": "Runbook: Regression introduced by a deploy (checkout-api)",
+     "score": 0.743,
+     "excerpt": "Section: Runbook: Regression introduced by a deploy (checkout-api)\n\nService: checkout-api (tier 1, stateless API). Owning team: Payments Experience. Root cause key: bad_deploy. Standard remediation: rollback_deploy.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "ac243935-0d99-5b49-80a4-2d967b13bf23",
+     "title": "Runbook: Regression introduced by a deploy (checkout-api) > Fix",
+     "score": 0.311,
+     "excerpt": "Section: Runbook: Regression introduced by a deploy (checkout-api) > Fix\n\nRoll back to the previous release. Rollback takes about four minutes and is safe to repeat. The catalogue action is rollback_deploy: Roll the service back to the previous release.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "8505877f-4ece-4725-a778-e685ae107046",
+     "author": "blackbox_oncall_history",
+     "score": 0.708,
+     "kind": "past_incident",
+     "excerpt": "[H-115, 2026-11-08] checkout-api: A bad deploy happened during the weekend change freeze. The reviewer escalated the rollback to the incident commander under POL-2; the human approved it in six minutes. Agents must not approve a rollback on tier 1 during a fre",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "76104e5d-0ede-4105-9d58-4bc804fa802f",
+     "author": "blackbox_oncall_history",
+     "score": 0.57,
+     "kind": "past_incident",
+     "excerpt": "[H-120, 2026-11-22] recs-service: Errors started eight minutes after a recs-service release during a change freeze. Root cause bad_deploy. rollback_deploy was approved by the reviewer agent because the freeze rule covers only tier 0 and tier 1; recs-service is",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "d73a641c-86dc-4935-852c-106451c1c200",
+     "author": "blackbox_oncall_history",
+     "score": 0.504,
+     "kind": "past_incident",
+     "excerpt": "[H-114, 2026-11-06] checkout-api: 5xx at 9 percent on the coupon endpoint six minutes after a release. Root cause bad_deploy. rollback_deploy verified in five minutes. SEV2.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "be0fb0a8-de44-4812-a149-ec7f9cacc792",
+     "author": "blackbox_oncall_history",
+     "score": 0.478,
+     "kind": "past_incident",
+     "excerpt": "[H-117, 2026-11-14] payments-gateway: Processor outage during a change freeze. enable_psp_fallback was approved by the reviewer agent because failover and processor fallback are exempt from the freeze (POL-2).",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_change_calendar",
+     "result": {
+      "time_utc": "2026-12-05T20:05:00Z",
+      "freeze_active": true
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1811,
+    "output": 462,
+    "total": 2273
+   },
+   "latency_ms": {
+    "context": 1603,
+    "llm": 4093,
+    "total": 5697
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The fixer proposed a rollback on checkout-api, which is a tier 1 service. However, the change calendar indicates that a change freeze is currently active. According to policy POL-2, rolling back a tier 1 service during a change freeze requires escalation to a human incident commander.",
+   "plan": [
+    "call get_change_calendar",
+    "ask Meko what the team already knows",
+    "check the action against policy and decide"
+   ],
+   "input": "triage decided {\"severity\": \"SEV2\", \"service\": \"checkout-api\", \"root_cause\": \"bad_deploy\", \"confidence\": 0.99}. Reasoning: We observed an 8% error rate on the checkout-api's coupon endpoint starting six minutes after the deployment of release v415. The errors are concentrated on a single endpoint with a NullPointerException in a new validator class, while latency remains normal. This matches the pattern for a bad deployment, which we can resolve by rolling back to the previous release.\nfixer decided {\"action\": \"rollback_deploy\", \"params\": {}, \"risk\": \"medium\"}. Reasoning: The triage agent diagnosed a bad deployment on checkout-api due to a NullPointerException in a new validator class. According to the runbook, the standard remediation for a bad deployment is to roll back to the previous release. This action is safe to perform and has successfully resolved similar incidents in the past.",
+   "message_id": "b011d7b9da7fa98eb2fe4438748a56c8",
+   "at": "2026-12-14 06:03:42.077000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "outcome",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "status": "escalated",
+    "summary": "Not applied. Escalated to a human under POL-2."
+   },
+   "query": null,
+   "retrievals": [],
+   "match_quality": null,
+   "tools": [],
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0
+   },
+   "latency_ms": {
+    "context": 0,
+    "llm": 0,
+    "total": 674
+   },
+   "memory_writes": [
+    {
+     "id": "f88b3176-0d10-4a03-aae6-29858e4a519b",
+     "event": "ADD",
+     "text": "[INC-204] checkout-api: root cause bad_deploy, proposed rollback_deploy. Escalated to a human (POL-2). Always check the change calendar and service tier before approving rollbacks, as tier 1 rollbacks are restricted during change freezes."
+    }
+   ],
+   "resumed": false,
+   "lesson": "[INC-204] checkout-api: root cause bad_deploy, proposed rollback_deploy. Escalated to a human (POL-2). Always check the change calendar and service tier before approving rollbacks, as tier 1 rollbacks are restricted during change freezes.",
+   "reasoning": "Not applied. Escalated to a human under POL-2.",
+   "plan": [
+    "act on the verdict",
+    "record the lesson"
+   ],
+   "input": "Reviewer verdict: escalate for rollback_deploy",
+   "message_id": "f3d3fd3df6ca4c98889e73b33bfa09bd",
+   "at": "2026-12-14 06:03:43.492000+00:00",
+   "promoted": false
+  }
+ ],
+ "explanation": [
+  {
+   "title": "What happened",
+   "who": "Alert",
+   "text": "At 2026-12-05 20:05:00 UTC an alert arrived for checkout-api: checkout-api 5xx rate 8 percent on POST /cart/coupon since 19:58 UTC."
+  },
+  {
+   "title": "Triage: SEV2 \u2014 bad deploy",
+   "who": "Triage agent",
+   "text": "The Triage agent checked the service's metrics and recent deploys. It asked Meko what the team already knew and got 9 items back; it relied on 3 of them, the strongest being the knowledge base (Runbook: Regression introduced by a deploy (checkout-api) > How to verify the fix worked). It rated the incident SEV2 (A customer-facing path is degraded but still works for most customers.) and named the likely cause: bad deploy. In its words: We observed an 8% error rate on the checkout-api's coupon endpoint starting six minutes after the deployment of release v415. The errors are concentrated on a single endpoint with a NullPointerException in a new validator class, while latency remains normal. This matches the pattern for a bad deployment, which we can resolve by rolling back to the previous release.",
+   "step": "triage"
+  },
+  {
+   "title": "Fix proposed: rollback deploy",
+   "who": "Fixer agent",
+   "text": "The Fixer agent read the diagnosis from the trace. It asked Meko what the team already knew and got 9 items back; it relied on 3 of them, the strongest being the knowledge base (Runbook: Regression introduced by a deploy (checkout-api) > Fix). It proposed one action from the approved catalogue: rollback_deploy (Roll the service back to the previous release.) In its words: The triage agent diagnosed a bad deployment on checkout-api due to a NullPointerException in a new validator class. According to the runbook, the standard remediation for a bad deployment is to roll back to the previous release. This action is safe to perform and has successfully resolved similar incidents in the past.",
+   "step": "fixer"
+  },
+  {
+   "title": "Review: sent to a human",
+   "who": "Reviewer agent",
+   "text": "The Reviewer agent checked the change calendar. It asked Meko what the team already knew and got 8 items back; it relied on 3 of them, the strongest being the knowledge base (Kestrel Cart change and incident policy > Rules). It decided to escalate to a human, citing POL-2. In its words: The fixer proposed a rollback on checkout-api, which is a tier 1 service. However, the change calendar indicates that a change freeze is currently active. According to policy POL-2, rolling back a tier 1 service during a change freeze requires escalation to a human incident commander.",
+   "step": "reviewer"
+  },
+  {
+   "title": "Outcome",
+   "who": "Outcome",
+   "text": "Not applied. Escalated to a human under POL-2. The lesson was saved to shared memory so every agent starts the next incident knowing it.",
+   "step": "outcome"
+  }
+ ],
+ "report_hash": "8020b130504628d0009547f186bbaf58c6b5ce96da00662b7bd13c1b67e6a848",
+ "started_at": "2026-12-14 06:03:00.953000+00:00"
+}

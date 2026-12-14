@@ -1,0 +1,178 @@
+"""The demo video's scenes: what is said and what the browser does meanwhile.
+
+The benchmark sentence is filled in from results/bench.json, so the narration
+always states the numbers that were actually measured.
+"""
+
+import json
+from pathlib import Path
+
+URL = "http://127.0.0.1:8765"
+ROOT = Path(__file__).resolve().parent.parent
+BENCH = json.loads((ROOT / "results" / "bench.json").read_text(encoding="utf-8"))
+MEKO, STUFFED, BARE = (BENCH["arms"][k] for k in ("meko", "stuffed", "none"))
+RED = BENCH["reduction"]
+CRASH_INCIDENT = "INC-210"  # run live on camera, killed before the reviewer, then resumed
+
+
+def say_number(n: float) -> str:
+    return f"{round(n / 1000, 1)} thousand".replace(".0 ", " ")
+
+
+def smooth(page, locator, block="start"):
+    locator.evaluate("(el, block) => el.scrollIntoView({behavior: 'smooth', block})", block)
+    page.wait_for_timeout(900)
+
+
+def row(page, incident_id):
+    return page.get_by_test_id("incident-row").filter(has_text=incident_id).first
+
+
+def intro(page, need):
+    page.wait_for_timeout(int(need * 1000 * 0.5))
+    row(page, "INC-204").hover()
+
+
+def decision(page, need):
+    row(page, "INC-204").click()
+    page.get_by_test_id("step-outcome").wait_for(timeout=60_000)
+    page.wait_for_timeout(2500)
+    page.get_by_test_id("replay").click()
+    page.wait_for_function("document.querySelector('[data-testid=cursor]').innerText.startsWith('step 1')")
+    triage = page.get_by_test_id("step-triage")
+    triage.wait_for()
+    page.get_by_test_id("playpause").click()  # hold the replay on the triage step while it is described
+    page.wait_for_timeout(5000)
+    used = triage.locator("[data-testid=retrieval][data-used=true]").first
+    smooth(page, used, "center")
+    used.click()
+    page.wait_for_timeout(6000)
+
+
+def review(page, need):
+    page.get_by_test_id("playpause").click()  # continue the replay
+    fixer = page.get_by_test_id("step-fixer")
+    fixer.wait_for(timeout=10_000)
+    smooth(page, fixer)
+    reviewer = page.get_by_test_id("step-reviewer")
+    reviewer.wait_for(timeout=10_000)
+    page.wait_for_timeout(1500)
+    smooth(page, reviewer)
+    page.wait_for_timeout(8000)
+    outcome = page.get_by_test_id("step-outcome")
+    outcome.wait_for(timeout=10_000)
+    smooth(page, outcome, "center")
+
+
+def learned(page, need):
+    row(page, "INC-208").click()
+    fixer = page.get_by_test_id("step-fixer")
+    fixer.wait_for(timeout=60_000)
+    page.wait_for_timeout(1500)
+    smooth(page, fixer)
+    page.wait_for_timeout(2500)
+    by_reviewer = fixer.get_by_test_id("retrieval").filter(has_text="Written by the Reviewer agent").first
+    smooth(page, by_reviewer, "center")
+    page.wait_for_timeout(1000)
+    by_reviewer.click()
+
+
+def explain(page, need):
+    row(page, "INC-204").click()
+    page.get_by_test_id("step-outcome").wait_for(timeout=60_000)
+    page.get_by_test_id("tab-explain").click()
+    page.wait_for_timeout(5000)
+    items = page.get_by_test_id("explain").locator("li")
+    smooth(page, items.nth(3), "center")
+    page.wait_for_timeout(4000)
+
+
+def report(page, need):
+    page.get_by_test_id("tab-report").click()
+    page.get_by_test_id("report").get_by_role("heading", name="Audit report").wait_for()
+    page.wait_for_timeout(4000)
+    smooth(page, page.get_by_test_id("report").locator("table").first, "center")
+    page.wait_for_timeout(3000)
+
+
+def crash(page, need):
+    page.get_by_test_id("tab-timeline").click()
+    page.locator("main").evaluate("el => el.scrollTo({top: 0, behavior: 'smooth'})")
+    page.get_by_label("Incident to run").select_option(CRASH_INCIDENT)
+    page.wait_for_timeout(1200)
+    page.get_by_label("Simulate a crash").select_option("reviewer")
+    page.wait_for_timeout(1200)
+    page.get_by_test_id("run").click()
+    page.get_by_test_id("interrupted").wait_for(timeout=180_000)
+    smooth(page, page.get_by_test_id("interrupted"), "center")
+
+
+def resume(page, need):
+    page.wait_for_timeout(2500)
+    page.get_by_test_id("resume").click()
+    page.get_by_test_id("step-outcome").wait_for(timeout=180_000)
+    smooth(page, page.get_by_test_id("step-reviewer"))
+    page.wait_for_timeout(3500)
+    smooth(page, page.get_by_test_id("step-outcome"), "center")
+
+
+def bench(page, need):
+    page.get_by_test_id("nav-bench").click()
+    page.get_by_test_id("bench-table").wait_for()
+    page.wait_for_timeout(int(need * 1000 * 0.55))
+    smooth(page, page.locator(".recharts-wrapper").first, "center")
+
+
+def closing(page, need):
+    page.get_by_test_id("nav-health").click()
+    page.get_by_test_id("health").wait_for(timeout=30_000)
+    page.wait_for_timeout(int(need * 1000 * 0.5))
+    page.get_by_test_id("nav-incidents").click()
+
+
+SCENES = [
+    {"id": "intro", "act": intro, "narration": (
+        "When an A I agent approves, rejects or escalates something on its own, the hard question is: why did it do that? "
+        "This is Blackbox. It is an incident response crew of three agents, triage, fixer and reviewer, built on Meko. "
+        "Every decision you see in this list is read back from Meko. The app keeps no database of its own.")},
+    {"id": "decision", "act": decision, "narration": (
+        "Here is one decision. Checkout started failing during a weekend change freeze. I press replay. "
+        "The triage agent calls its tools, then asks Meko one question: what does the team already know about this? "
+        "A single context search returns runbook sections from the knowledge base and notes from shared memory. "
+        "The trace records every item that came back, how relevant it was, which ones the agent used, and which it set aside. "
+        "It rates the incident severity two, and names the cause: a bad deploy.")},
+    {"id": "review", "act": review, "narration": (
+        "The fixer reads that diagnosis and proposes a rollback. Then the reviewer checks the change calendar, "
+        "finds the change policy in the knowledge base, and decides the crew may not do this alone. "
+        "It escalates to a human under policy rule two. The lesson is written to shared memory in Meko, "
+        "and the token count and timing of every step are recorded on the trace.")},
+    {"id": "learned", "act": learned, "narration": (
+        "Does that memory get used? This is a later incident with the same failure as an earlier one. "
+        "Among the items the fixer got back from Meko is a memory written by the reviewer agent after that earlier incident, "
+        "and the fixer used it. One agent's lesson became another agent's starting point.")},
+    {"id": "explain", "act": explain, "narration": (
+        "Explain this decision is the same trace, written for someone who has never seen the system. "
+        "What happened, what each agent relied on, and why, in plain language. "
+        "No model writes this page. Every sentence is assembled from fields stored in Meko.")},
+    {"id": "report", "act": report, "narration": (
+        "The audit report is generated from the trace as well: decisions, tool calls, each piece of evidence, "
+        "and Meko message identifiers. It is stored back in Meko as an artifact.")},
+    {"id": "crash", "act": crash, "narration": (
+        "Now a failure, live. I start a new incident, sign-in is down, and I kill the workflow just before the reviewer step. "
+        "Triage and fixer finished, and their turns are already in Meko. The workflow shows as interrupted.")},
+    {"id": "resume", "act": resume, "narration": (
+        "Resume from trace reads those two turns back from Meko, and continues with the reviewer. "
+        "Triage and fixer are not run again, and not paid for again. The steps that ran after the resume are marked.")},
+    {"id": "bench", "act": bench, "narration": (
+        f"Is shared context worth it? I ran the same crew on the same {BENCH['incidents']} incidents three ways. "
+        f"Pasting every runbook and all history into each prompt used {say_number(STUFFED['tokens_per_incident'])} tokens per incident. "
+        f"With Meko it used {say_number(MEKO['tokens_per_incident'])}. That is {RED['total_tokens_factor']} times fewer tokens. "
+        f"Quality against a fixed answer key was {MEKO['quality']:.2f} with Meko, {STUFFED['quality']:.2f} with stuffing, "
+        f"and {BARE['quality']:.2f} with no context at all. "
+        f"One honest note: the Meko runs took {MEKO['mean_wall_s']:.0f} seconds per incident against {STUFFED['mean_wall_s']:.0f}, "
+        "because of the extra calls.")},
+    {"id": "closing", "act": closing, "narration": (
+        "Finally, Meko's self-learning report shows which of the crew's searches found weak matches, and what to add. "
+        "Blackbox uses one M C P endpoint for all of it: conversations, memory, the knowledge base, artifacts, token tracking and decision traces. "
+        "The code, the tests and the full method are in the repository. Thank you.")},
+]
