@@ -141,3 +141,105 @@ def test_parse_json_tolerates_fences_and_rejects_non_objects():
         parse_json("[1, 2]")
     with pytest.raises(ValueError):
         parse_json("")
+
+
+def test_crash_between_apply_and_record_resumes_with_the_same_idempotency_key(meko, llm):
+    incident = world.get_incident("INC-203")  # approved: failover_replica
+    crashed = Crew(llm, meko, "meko").run(incident, fail_at="record")
+    assert crashed.status == "failed" and [s["step"] for s in crashed.steps] == ["triage", "fixer", "reviewer"]
+
+    conversation, prior = trace.fetch_steps(meko, crashed.conversation_id)
+    intent = trace.pending_intent(conversation)
+    assert intent and intent["action"] == "failover_replica" and intent["idempotency_key"].endswith(":failover_replica")
+    assert "recognises the repeat instead of acting twice" in trace.explain(incident, prior, intent)[-1]["text"]
+
+    calls = len(llm.calls)
+    resumed = Crew(llm, meko, "meko").resume(incident, crashed.conversation_id, prior, intent)
+    assert resumed.status == "approved" and len(llm.calls) == calls  # no model call is repeated
+    applied = resumed.steps[-1]["tools"][0]["result"]
+    assert applied["idempotency_key"] == intent["idempotency_key"] and applied["resumed_with_same_key"] is True
+    conversation, steps = trace.fetch_steps(meko, crashed.conversation_id)
+    intents = [m for m in conversation["messages"] if m["metadata"].get("step") == "intent"]
+    assert len(intents) == 1, "the intent is written once, not again on resume"
+    assert trace.pending_intent(conversation) is None and [s["step"] for s in steps][-1] == "outcome"
+
+
+def test_meko_outage_mid_run_leaves_a_resumable_trace(meko, llm, incident):
+    real_call = meko.call
+    state = {"down": False}
+
+    def flaky(tool, **args):
+        if state["down"] and tool == "context_search":
+            raise MekoError(tool, "transport: connection reset")
+        return real_call(tool, **args)
+
+    meko.call = flaky
+    crew = Crew(llm, meko, "meko", on_step=lambda s: state.update(down=s["step"] == "triage"))
+    result = crew.run(incident)
+    assert result.status == "failed" and "connection reset" in result.error
+    assert [s["step"] for s in result.steps] == ["triage"]
+
+    state["down"] = False
+    _, prior = trace.fetch_steps(meko, result.conversation_id)
+    resumed = Crew(llm, meko, "meko").resume(incident, result.conversation_id, prior)
+    assert resumed.status == "escalated" and [s["step"] for s in resumed.steps] == ["triage", "fixer", "reviewer", "outcome"]
+
+
+def test_a_failed_outcome_write_is_resumed_without_writing_the_lesson_twice(meko, llm):
+    incident = world.get_incident("INC-203")
+    real_call = meko.call
+    state = {"fail": True}
+
+    def flaky(tool, **args):  # the lesson is stored, then Meko stops answering before the outcome turn is written
+        if state["fail"] and tool == "conversation_add_message" and (args.get("metadata") or {}).get("step") == "outcome":
+            raise MekoError(tool, "transport: read timeout")
+        return real_call(tool, **args)
+
+    meko.call = flaky
+    result = Crew(llm, meko, "meko").run(incident)
+    assert result.status == "failed" and "read timeout" in result.error
+    assert [s["step"] for s in result.steps] == ["triage", "fixer", "reviewer"], "a step whose turn was not stored is not done"
+    lessons = [m for m in meko.memories if m["run_id"] == result.conversation_id]
+    assert len(lessons) == 1
+
+    state["fail"] = False
+    conversation, prior = trace.fetch_steps(meko, result.conversation_id)
+    resumed = Crew(llm, meko, "meko").resume(incident, result.conversation_id, prior, trace.pending_intent(conversation))
+    assert resumed.status == "approved"
+    assert len([m for m in meko.memories if m["run_id"] == result.conversation_id]) == 1, "the stored lesson is reused, not written again"
+    assert resumed.steps[-1]["memory_writes"][0]["id"] == lessons[0]["id"]
+
+
+def test_a_failed_collective_search_does_not_stop_the_agent(meko, llm):
+    first = Crew(llm, meko, "meko").run(world.get_incident("INC-210"))
+    meko.call("memory_promote", conversation_id=first.conversation_id, memory_ids=[first.steps[-1]["memory_writes"][0]["id"]])
+    real_call = meko.call
+    meko.call = lambda tool, **args: (_ for _ in ()).throw(MekoError(tool, "RATE_LIMITED")) if tool == "knowledgebase_search" else real_call(tool, **args)
+    result = Crew(llm, meko, "meko").run(world.get_incident("INC-213"))
+    assert result.status == "approved" and not any(r["source"] == "collective" for s in result.steps for r in s["retrievals"])
+
+
+def test_losing_a_token_usage_row_does_not_lose_the_run(meko, llm, incident):
+    real_call = meko.call
+    meko.call = lambda tool, **args: (_ for _ in ()).throw(MekoError(tool, "quota")) if tool == "track_token_usage" else real_call(tool, **args)
+    result = Crew(llm, meko, "meko").run(incident)
+    assert result.status == "escalated" and "quota" in result.steps[0]["token_tracking_error"]
+
+
+def test_a_promoted_lesson_reaches_the_reviewer_as_collective_memory(meko, llm):
+    first = world.get_incident("INC-210")
+    done = Crew(llm, meko, "meko").run(first)
+    lesson = done.steps[-1]["memory_writes"][0]
+    again = world.get_incident("INC-213")  # the same failure a week later
+
+    before = Crew(llm, meko, "meko").run(again)
+    assert not any(r["source"] == "collective" for s in before.steps for r in s["retrievals"])
+    assert "knowledgebase_search" not in {c["tool"] for c in meko.log}, "no extra search while nothing is promoted"
+
+    meko.call("memory_promote", conversation_id=done.conversation_id, memory_ids=[lesson["id"]], agent_id="blackbox_reviewer")
+    after = Crew(llm, meko, "meko").run(again)
+    shared = [r for r in after.steps[2]["retrievals"] if r["source"] == "collective"]
+    assert shared and shared[0]["ref"] == "P1" and shared[0]["author"] == "blackbox_reviewer" and shared[0]["id"] == lesson["id"]
+    assert "INC-210" in shared[0]["excerpt"]
+    assert "collective memory: a lesson a person approved" in llm.calls[-1]["user"]
+    assert shared[0]["used"] is True

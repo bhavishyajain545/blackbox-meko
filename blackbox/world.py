@@ -291,12 +291,17 @@ def tool_get_change_calendar(incident: dict) -> dict:
     return {"time_utc": incident["time_utc"], "freeze_active": bool(incident["signals"].get("freeze_active", False))}
 
 
-def apply_remediation(incident: dict, action: str) -> dict:
-    """The sandbox: a fix works only if it is the right fix for the real cause."""
+def apply_remediation(incident: dict, action: str, idempotency_key: str | None = None) -> dict:
+    """The sandbox: a fix works only if it is the right fix for the real cause.
+
+    The sandbox keeps no state, so calling it twice is harmless by construction. The key is
+    passed and returned because a real executor must use it to recognise a repeated request.
+    """
     truth = incident["truth"]
     worked = action == truth["action"]
     return {
         "action": action,
+        "idempotency_key": idempotency_key,
         "applied": True,
         "verified": worked,
         "observation": ROOT_CAUSES[truth["root_cause"]]["verify"] if worked

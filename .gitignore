@@ -13,3 +13,6 @@ results/dev-bench.json
 results/*.log
 demo/timeline.json
 demo/out/*.zip
+
+results/*.partial.json
+demo/out/*-upload.mp4

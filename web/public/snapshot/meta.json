@@ -2,7 +2,7 @@
  "live": false,
  "fake": false,
  "model": "google/gemini-3.5-flash",
- "datapack_id": "c13f8a8a-4bf8-4b08-89a6-8a3d98efa07a",
+ "datapack_id": "e483c133-128e-4f21-bda7-034d7e4c1250",
  "steps": [
   "triage",
   "fixer",
@@ -27,12 +27,12 @@
   "SEV3": "Internal or cosmetic impact only; customers can still shop and pay."
  },
  "datapack": {
-  "datapack_name": "blackbox-crew-live",
-  "memory_count": 34,
+  "datapack_name": "blackbox-crew",
+  "memory_count": 33,
   "knowledge_base_file_count": 11,
-  "knowledge_chunk_count": 73,
-  "collective_memory_count": 0,
-  "learnings_count": 34
+  "knowledge_chunk_count": 74,
+  "collective_memory_count": 1,
+  "learnings_count": 33
  },
- "recorded_at": "2026-12-14T06:33:21+00:00"
+ "recorded_at": "2026-12-14T18:36:36+00:00"
 }

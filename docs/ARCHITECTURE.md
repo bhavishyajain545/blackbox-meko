@@ -92,6 +92,76 @@ are marked on the trace. During an uninterrupted run the handoff is passed in
 process (Meko writes turns in the background and they take about five seconds
 to become readable); the content is the same as what is written to Meko.
 
+What makes resume safe rather than merely possible:
+
+- **A step is done only once its turn is stored.** The crew counts a step as
+  finished after `conversation_add_message` for it has succeeded, not before.
+  If that write fails, the run ends as "failed" at that step, and a resume runs
+  the step again instead of skipping it.
+- **A crash between "apply" and "record".** Applying a fix and recording that
+  it was applied are two steps. Before applying, the crew writes an "about to
+  apply" turn to the trace with an idempotency key (conversation id + action).
+  If the workflow dies after applying and before recording, the resume finds
+  that turn with no outcome after it and sends the same key again, so an
+  executor that honours the key can recognise the repeat. The UI says so on
+  the interrupted run. (The sandbox is stateless, so here a repeat is harmless
+  by construction; the key is what a real executor would need.) This was run
+  against the live datapack: INC-214 was stopped after the apply, then resumed;
+  its outcome turn shows the same key and `resumed_with_same_key: true`.
+- **The lesson is not written twice.** The outcome step stores the reviewer's
+  lesson in Meko memory before it writes the outcome turn. If a resume finds the
+  outcome missing, it first asks Meko for a lesson already filed under this
+  conversation (Meko records the conversation as the memory's `run_id`) and
+  reuses it instead of adding a second copy.
+- **A turn still on its way.** Meko writes turns in the background; one became
+  readable about five seconds after it was written. A run started by this
+  server holds the crew until every turn it wrote (including an "about to
+  apply" turn) is readable, so a resume cannot start early. For a run that died
+  in another process, the resume waits until the newest stored turn is ten
+  seconds old and reads the trace again. (The conversation's own `updated_at`
+  is no use for this: Meko moves it when the conversation is read.) A turn that
+  was written but is not yet readable when that check runs can still be
+  repeated; if two turns for the same step end up stored, the first written
+  wins everywhere.
+- **Two resumes at once.** The server runs one crew job at a time and answers
+  409 to a second, so two runs cannot write contradictory turns into the same
+  conversation.
+
+A real failure ends the same way as the simulated crash: if Meko or the model
+stops answering mid-run, the run ends as "failed" with the turns already
+written still in Meko, the page says why, and it can be resumed. A failed
+`track_token_usage` call does not fail the run, and neither does a failed
+collective-memory search: the decision is already on the trace, and the agent
+goes on with the context it has.
+
+## When Meko is unreachable
+
+The app has nothing local to fall back on, by design. API calls answer 502
+with a plain message ("Meko could not be reached or refused the request ...")
+and the page shows it. The client retries transport errors and 5xx answers
+(an HTTP 429 waits as long as its Retry-After asks, up to 30 s), stops retrying
+one call after 150 seconds, and waits out Meko's per-key rate limit
+(`PAT_RATE_LIMITED`, "retry after 60s") instead of failing.
+
+## Collective memory
+
+A lesson the reviewer writes is a private memory: every agent of this account
+can retrieve it (that is the cross-agent reuse shown in the timeline), other
+members of the datapack cannot. A person can approve a lesson for the whole
+team from the outcome card. That calls `memory_promote`, which moves the
+memory into the datapack's collective memory, and writes a "promotion" turn to
+the incident's trace.
+
+Promoted lessons are kept by Meko in the knowledge base, with their origin in
+the chunk's metadata (`source: memory`, the writing agent, the original memory
+id). On the hosted service `context_search` did not return them in my tests,
+and `knowledgebase_search` did. So when the datapack holds any promoted
+lessons, each agent turn also calls `knowledgebase_search` and takes up to two
+of them. They appear in the prompt and on the trace as their own kind of
+evidence ("collective memory: approved by a person, written by the Reviewer
+agent"). With nothing promoted, the extra call is not made, so the benchmark
+arms are unaffected.
+
 ## Three context modes, one crew
 
 `Crew(mode=...)` changes only where context comes from, so the benchmark
@@ -105,7 +175,10 @@ temperature are identical. See [METRICS.md](METRICS.md).
 - `tests/test_crew.py`, `tests/test_trace_bench_api.py`: the crew, trace, resume, scoring and API against
   `blackbox/fake_meko.py`, an in-memory stand-in that enforces the contract details observed on the
   real service (metadata as a JSON string, `plan` as a list, conversations bound to their creating agent).
-- `tests/e2e/test_ui.py`: Playwright drives the built UI through run, replay, explain, report, crash, resume, promote.
+- `tests/e2e/test_ui.py`: Playwright drives the built UI through run, replay, explain, report, crash, resume
+  (before the reviewer, and after a fix was applied), promote, and collective memory on the next run.
+- `tests/live/test_live_meko.py`: Playwright drives the built UI against the real Meko datapack, read-only, and
+  compares each card on screen with the turn Meko returns over MCP. Skipped unless `BLACKBOX_LIVE=1`.
 
 The stand-in's retrieval is word overlap. It tests the plumbing, not Meko's ranking; the benchmark and the
 recorded traces come from the real service.

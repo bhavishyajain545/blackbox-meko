@@ -12,7 +12,7 @@ import time
 
 import httpx
 
-from . import config
+from . import config, observe
 
 
 class LLMError(RuntimeError):
@@ -59,32 +59,60 @@ class VertexLLM:
             body["reasoning_effort"] = config.REASONING
         last = None
         for attempt in range(5):
-            url, token = self._auth()
-            started = time.perf_counter()
             try:
-                response = self._http.post(url, json=body, headers={"Authorization": f"Bearer {token}"})
-            except httpx.TransportError as error:
-                last = error
-                self.stalled_ms += round((time.perf_counter() - started) * 1000)
+                url, token = self._auth()
+            except LLMError:
+                raise
+            except Exception as error:  # no credentials at all, or a token refresh that failed
+                if type(error).__name__ == "DefaultCredentialsError":
+                    raise LLMError("no Google credentials: run `gcloud auth application-default login`") from error
+                last = f"sign-in to Vertex AI failed: {type(error).__name__}: {str(error)[:200]}"
+                time.sleep(2 * (attempt + 1))
                 continue
-            ms = round((time.perf_counter() - started) * 1000)
-            if response.status_code in (429, 500, 502, 503, 504):
-                last = f"HTTP {response.status_code}: {response.text[:200]}"
-                time.sleep(3 * (attempt + 1))
-                continue
-            if response.status_code != 200:
-                raise LLMError(f"HTTP {response.status_code}: {response.text[:400]}")
-            data = response.json()
-            usage = data.get("usage", {})
-            tokens = {
-                "input": usage.get("prompt_tokens", 0),
-                "output": usage.get("total_tokens", 0) - usage.get("prompt_tokens", 0),  # includes thinking tokens
-                "total": usage.get("total_tokens", 0),
-            }
-            try:
-                return parse_json(data["choices"][0]["message"]["content"]), tokens, ms
-            except (KeyError, IndexError, TypeError, ValueError) as error:
-                last = f"unreadable answer: {error}"
+            with observe.chat(self.model, system, user, attempt, body.get("reasoning_effort")) as span:
+                started = time.perf_counter()
+                try:
+                    response = self._http.post(url, json=body, headers={"Authorization": f"Bearer {token}"})
+                except httpx.TransportError as error:
+                    last = error
+                    self.stalled_ms += round((time.perf_counter() - started) * 1000)
+                    span.fail(error)
+                    continue
+                ms = round((time.perf_counter() - started) * 1000)
+                if response.status_code in (429, 500, 502, 503, 504):
+                    last = f"HTTP {response.status_code}: {response.text[:200]}"
+                    span.fail(LLMError(last))
+                    time.sleep(3 * (attempt + 1))
+                    continue
+                if response.status_code != 200:
+                    span.fail(LLMError(f"HTTP {response.status_code}"))
+                    raise LLMError(f"HTTP {response.status_code}: {response.text[:400]}")
+                try:
+                    data = response.json()
+                except ValueError:
+                    last = f"HTTP 200 with a body that is not JSON: {response.text[:120]}"
+                    span.fail(LLMError(last))
+                    continue
+                usage = data.get("usage", {})
+                tokens = {
+                    "input": usage.get("prompt_tokens", 0),
+                    "output": usage.get("total_tokens", 0) - usage.get("prompt_tokens", 0),  # includes thinking tokens
+                    "total": usage.get("total_tokens", 0),
+                    "reasoning": (usage.get("completion_tokens_details") or {}).get("reasoning_tokens", 0),
+                }
+                try:
+                    text = data["choices"][0]["message"]["content"]
+                    answer = parse_json(text)
+                except (KeyError, IndexError, TypeError, ValueError) as error:
+                    last = f"unreadable answer: {error}"
+                    span.fail(LLMError(last))
+                    continue
+                span.set(gen_ai__response__model=data.get("model") or self.model, gen_ai__response__id=data.get("id"),
+                         gen_ai__usage__input_tokens=tokens["input"], gen_ai__usage__output_tokens=tokens["output"],
+                         gen_ai__usage__reasoning__output_tokens=tokens["reasoning"], gen_ai__usage__total_tokens=tokens["total"],
+                         gen_ai__output__messages=[{"role": "assistant", "content": text[:6000]}],
+                         gen_ai__response__finish_reasons=[str(data["choices"][0].get("finish_reason"))])
+                return answer, tokens, ms
         raise LLMError(f"model call failed after retries: {last}")
 
 

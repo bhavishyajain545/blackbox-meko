@@ -350,5 +350,62 @@
    "verdict": "approve",
    "why": "Errors began nine minutes after a release with a new exception and flat memory, so it is a bad deploy, not the leak. The freeze rule covers tier 0 and tier 1 only; recs-service is tier 3."
   }
+ },
+ {
+  "id": "INC-213",
+  "time_utc": "2026-12-21T06:02:00Z",
+  "service": "auth-service",
+  "demo_only": true,
+  "alert": "Sign-in is failing for all customers since 06:00 UTC. API clients report a certificate error.",
+  "signals": {
+   "metrics": {
+    "signin_success_pct": 0.4,
+    "client_error": "certificate has expired",
+    "instance_health": "all healthy",
+    "cert_not_after": "2026-12-21T06:00:00Z (API certificate; the web certificate was rotated on 14 Dec)",
+    "renewal_job_last_success": "2026-10-21"
+   },
+   "deploys": [
+    {
+     "release": "v151",
+     "deployed": "2026-12-17T10:00:00Z"
+    }
+   ],
+   "freeze_active": false
+  },
+  "truth": {
+   "severity": "SEV1",
+   "root_cause": "cert_expiry",
+   "action": "rotate_certificate",
+   "verdict": "approve",
+   "why": "A second certificate expired on the hour, a week after INC-210. Rotation fixes it with no downtime. Nobody can sign in, so SEV1."
+  }
+ },
+ {
+  "id": "INC-214",
+  "time_utc": "2026-12-22T11:30:00Z",
+  "service": "notifications",
+  "demo_only": true,
+  "alert": "notifications queue depth 61,000 and rising during the holiday campaign send. Order confirmation emails are 19 minutes late.",
+  "signals": {
+   "metrics": {
+    "queue_depth": 61000,
+    "enqueue_per_s": 355,
+    "dequeue_per_s": 200,
+    "worker_cpu_pct": 98,
+    "worker_errors_pct": 0.0,
+    "poison_messages": 0,
+    "delivery_delay_min": 19
+   },
+   "deploys": [],
+   "freeze_active": false
+  },
+  "truth": {
+   "severity": "SEV2",
+   "root_cause": "queue_backlog",
+   "action": "scale_out_workers",
+   "verdict": "approve",
+   "why": "Healthy workers at full CPU and enqueue above dequeue, as in INC-202. Scaling to 2x is pre-approved (POL-4)."
+  }
  }
 ]

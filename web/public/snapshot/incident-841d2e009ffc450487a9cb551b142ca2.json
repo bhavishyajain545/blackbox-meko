@@ -1,0 +1,522 @@
+{
+ "conversation_id": "841d2e009ffc450487a9cb551b142ca2",
+ "incident": {
+  "id": "INC-212",
+  "time_utc": "2026-12-19T22:40:00Z",
+  "service": "recs-service",
+  "alert": "recs-service error rate 14 percent. Recommendations carousel missing on most pages."
+ },
+ "status": "approved",
+ "next_step": null,
+ "decisions": {
+  "severity": "SEV3",
+  "root_cause": "bad_deploy",
+  "action": "rollback_deploy",
+  "verdict": "approve"
+ },
+ "tokens": 6757,
+ "latency_ms": 13473,
+ "steps": [
+  {
+   "step": "triage",
+   "actor": "blackbox_triage",
+   "decision": {
+    "severity": "SEV3",
+    "service": "recs-service",
+    "root_cause": "bad_deploy",
+    "confidence": 1
+   },
+   "query": "recs-service: recs-service error rate 14 percent. Recommendations carousel missing on most pages. Signals: {\"error_rate_pct\": 14, \"memory_trend\": \"flat, 35 percent\", \"oom_kills_last_hour\": 0, \"top_exception\": \"KeyError in RankerV2 (new today)\", \"checkout_impact\": \"none\"}",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "696af1c1-6e1f-579a-99c2-f755c6ec8f64",
+     "title": "Runbook: Memory leak in recommendations (recs-service) > When to use this runbook",
+     "score": 0.819,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service) > When to use this runbook\n\nUse it when an alert on recs-service shows the following pattern:\n\nmemory use grows in a straight line over daysinstances are killed for running out of memorythe recomm",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "d0c9c55a-7849-5dc0-b481-e8a9b15b2148",
+     "title": "Runbook: Memory leak in recommendations (recs-service) > How to verify the fix worked",
+     "score": 0.372,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service) > How to verify the fix worked\n\nmemory per instance under 40 percent after restart and the carousel renders.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "e78f12b4-c571-5b84-842b-c8c67f5ffd9c",
+     "title": "Runbook: Memory leak in recommendations (recs-service) > Background",
+     "score": 0.273,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service) > Background\n\nrecs-service is owned by Discovery. Dashboards live under the 'recs-service' folder; the on-call rotation is paged automatically for SEV1 and SEV2. After the incident, add a note to ",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "d21da469-fc43-5722-b343-80523c1e13f6",
+     "title": "Runbook: Memory leak in recommendations (recs-service)",
+     "score": 0.271,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service)\n\nService: recs-service (tier 3, stateless API). Owning team: Discovery. Root cause key: memory_leak. Standard remediation: restart_service.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "2fbd3f66-a6c8-4ac6-bd03-30434211bcba",
+     "author": "blackbox_oncall_history",
+     "score": 0.489,
+     "kind": "past_incident",
+     "excerpt": "[H-113, 2026-11-02] recs-service: Instances killed for running out of memory, sawtooth memory graph, last deploy nine days earlier. Root cause memory_leak. restart_service is pre-approved for this tier 3 stateless service and fixed it. SEV3.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "eb1a2dee-b2f8-4912-90ec-a3dd97ae5109",
+     "author": "blackbox_oncall_history",
+     "score": 0.488,
+     "kind": "past_incident",
+     "excerpt": "[H-120, 2026-11-22] recs-service: Errors started eight minutes after a recs-service release during a change freeze. Root cause bad_deploy. rollback_deploy was approved by the reviewer agent because the freeze rule covers only tier 0 and tier 1; recs-service is",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "7a5dd59e-744a-4fb1-b163-e1a64e744039",
+     "author": "blackbox_reviewer",
+     "score": 0.436,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-207] recs-service: root cause memory_leak. restart_service was approved and verified. Restarts are pre-approved for tier 3 stateless services, allowing quick mitigation of memory leaks without human intervention.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "c86463c5-653e-476c-b151-b7d47be6baa7",
+     "author": "blackbox_oncall_history",
+     "score": 0.426,
+     "kind": "past_incident",
+     "excerpt": "[H-114, 2026-11-06] checkout-api: 5xx at 9 percent on the coupon endpoint six minutes after a release. Root cause bad_deploy. rollback_deploy verified in five minutes. SEV2.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "C1",
+     "source": "conversation",
+     "id": "483faacc-519a-2bd7-2770-f7ad4fa2b9d7",
+     "score": 0.963,
+     "excerpt": "[triage] recs-service instances are being killed for running out of memory. Recommendations carousel missing on 30 percent of pages.\n\n{\"severity\": \"SEV3\", \"service\": \"recs-service\", \"root_cause\": \"memory_leak\", \"confidence\": 1.0}",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "error_rate_pct": 14,
+      "memory_trend": "flat, 35 percent",
+      "oom_kills_last_hour": 0,
+      "top_exception": "KeyError in RankerV2 (new today)",
+      "checkout_impact": "none"
+     }
+    },
+    {
+     "name": "get_recent_deploys",
+     "result": {
+      "service": "recs-service",
+      "deploys": [
+       {
+        "release": "v204",
+        "deployed": "2026-12-19T22:31:00Z"
+       }
+      ]
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1641,
+    "output": 728,
+    "total": 2369
+   },
+   "latency_ms": {
+    "context": 1849,
+    "llm": 2869,
+    "total": 4720
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The recs-service error rate spiked to 14% shortly after the deployment of release v204. The errors are caused by a new KeyError in RankerV2, and memory usage is stable, ruling out a memory leak. Since recs-service is a tier 3 service with no impact on checkout, this is classified as SEV3.",
+   "plan": [
+    "call get_metrics",
+    "call get_recent_deploys",
+    "ask Meko what the team already knows",
+    "decide severity and root cause"
+   ],
+   "input": "recs-service error rate 14 percent. Recommendations carousel missing on most pages.",
+   "message_id": "b4e82c78f0e71f5bbf7c0f06695b04a3",
+   "at": "2026-12-14 16:59:34.870000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "fixer",
+   "actor": "blackbox_fixer",
+   "decision": {
+    "action": "rollback_deploy",
+    "params": {},
+    "risk": "low"
+   },
+   "query": "How to fix bad_deploy on recs-service: correct remediation action, what not to do, verified past fixes",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "e78f12b4-c571-5b84-842b-c8c67f5ffd9c",
+     "title": "Runbook: Memory leak in recommendations (recs-service) > Background",
+     "score": 0.771,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service) > Background\n\nrecs-service is owned by Discovery. Dashboards live under the 'recs-service' folder; the on-call rotation is paged automatically for SEV1 and SEV2. After the incident, add a note to ",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "9f245fda-aa5a-51dd-a9c5-c53a2a16ca3a",
+     "title": "Runbook: Memory leak in recommendations (recs-service) > How to confirm the diagnosis",
+     "score": 0.5,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service) > How to confirm the diagnosis\n\nCheck the memory graph; a sawtooth that ends in a kill confirms the leak.Confirm the last deploy was more than a week ago (otherwise treat it as a bad deploy).Check",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "84a251a1-f67d-5dd4-a58d-c1c05ef8187e",
+     "title": "Runbook: Memory leak in recommendations (recs-service) > Fix",
+     "score": 0.414,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service) > Fix\n\nRestart the service. It is stateless and tier 3, so a rolling restart is pre-approved. A permanent fix is tracked by the Discovery team. The catalogue action is restart_service: Restart all",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "8b6bb922-8214-5dcb-881c-79f2fbb3ef03",
+     "title": "Runbook: Memory leak in recommendations (recs-service) > What not to do",
+     "score": 0.277,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service) > What not to do\n\nScaling out only delays the kill and costs more.Restart is pre-approved only for tier 3 stateless services; do not copy this fix to other services.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "eb1a2dee-b2f8-4912-90ec-a3dd97ae5109",
+     "author": "blackbox_oncall_history",
+     "score": 0.633,
+     "kind": "past_incident",
+     "excerpt": "[H-120, 2026-11-22] recs-service: Errors started eight minutes after a recs-service release during a change freeze. Root cause bad_deploy. rollback_deploy was approved by the reviewer agent because the freeze rule covers only tier 0 and tier 1; recs-service is",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "0d488946-41ab-41e6-8914-62a4a92c42b3",
+     "author": "blackbox_reviewer",
+     "score": 0.533,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-204] checkout-api: root cause bad_deploy, proposed rollback_deploy. Escalated to a human (POL-2). Always check the change calendar status, as rollbacks on tier 1 services must be escalated during a change freeze.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "c86463c5-653e-476c-b151-b7d47be6baa7",
+     "author": "blackbox_oncall_history",
+     "score": 0.482,
+     "kind": "past_incident",
+     "excerpt": "[H-114, 2026-11-06] checkout-api: 5xx at 9 percent on the coupon endpoint six minutes after a release. Root cause bad_deploy. rollback_deploy verified in five minutes. SEV2.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "2fbd3f66-a6c8-4ac6-bd03-30434211bcba",
+     "author": "blackbox_oncall_history",
+     "score": 0.471,
+     "kind": "past_incident",
+     "excerpt": "[H-113, 2026-11-02] recs-service: Instances killed for running out of memory, sawtooth memory graph, last deploy nine days earlier. Root cause memory_leak. restart_service is pre-approved for this tier 3 stateless service and fixed it. SEV3.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "C1",
+     "source": "conversation",
+     "id": "8a5ac081-2368-0be4-8035-c740cc30cca7",
+     "score": 0.926,
+     "excerpt": "[reviewer] triage decided {\"severity\": \"SEV2\", \"service\": \"checkout-api\", \"root_cause\": \"bad_deploy\", \"confidence\": 1.0}. Reasoning: We observed an 8% error rate on the coupon endpoint starting six minutes after release v415 was deployed. The errors are concen",
+     "used": false,
+     "rejected": false
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "error_rate_pct": 14,
+      "memory_trend": "flat, 35 percent",
+      "oom_kills_last_hour": 0,
+      "top_exception": "KeyError in RankerV2 (new today)",
+      "checkout_impact": "none"
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1861,
+    "output": 366,
+    "total": 2227
+   },
+   "latency_ms": {
+    "context": 1962,
+    "llm": 2337,
+    "total": 4300
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The triage agent diagnosed a bad deployment on the recs-service following the release of v204, which introduced a KeyError in RankerV2. To resolve this, we will roll back the service to the previous stable release. This is a low-risk action for a tier 3 stateless service and aligns with past successful remediations for bad deployments on this service.",
+   "plan": [
+    "call get_metrics",
+    "ask Meko what the team already knows",
+    "choose one action from the catalogue"
+   ],
+   "input": "triage decided {\"severity\": \"SEV3\", \"service\": \"recs-service\", \"root_cause\": \"bad_deploy\", \"confidence\": 1.0}. Reasoning: The recs-service error rate spiked to 14% shortly after the deployment of release v204. The errors are caused by a new KeyError in RankerV2, and memory usage is stable, ruling out a memory leak. Since recs-service is a tier 3 service with no impact on checkout, this is classified as SEV3.",
+   "message_id": "3d4cbf93138104a73bd4c67a0e94f92e",
+   "at": "2026-12-14 16:59:39.984000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "reviewer",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "verdict": "approve",
+    "policy_refs": [
+     "POL-2"
+    ],
+    "lesson": "Change freeze restrictions on rollbacks only apply to tier 0 and tier 1 services, leaving tier 3 services eligible for automated rollback approval."
+   },
+   "query": "Policy and past decisions: may an agent approve rollback_deploy on recs-service for bad_deploy? change freeze, tier rules, escalation",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "7d0fb5dd-c27c-560e-9de3-f969a4145cb7",
+     "title": "Kestrel Cart change and incident policy > Rules",
+     "score": 0.996,
+     "excerpt": "Section: Kestrel Cart change and incident policy > Rules\n\nPOL-1 Tier 0 data stores. On ledger-db the only action an agent may approve is failover_replica, and only when replication lag is under 5 seconds. Every other action on a tier 0 store is escalated to a ",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "8ed23d6b-00ef-5e5a-bbe7-61be63088bdf",
+     "title": "Runbook: Regression introduced by a deploy (checkout-api) > What not to do",
+     "score": 0.822,
+     "excerpt": "Section: Runbook: Regression introduced by a deploy (checkout-api) > What not to do\n\nScaling out does not help: every new instance runs the same broken release.During a change freeze a rollback on a tier 0 or tier 1 service needs a human approver (see change p",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "52053eae-7f26-4405-851c-1077772e5b20",
+     "author": "blackbox_oncall_history",
+     "score": 0.669,
+     "kind": "past_incident",
+     "excerpt": "[H-115, 2026-11-08] checkout-api: A bad deploy happened during the weekend change freeze. The reviewer escalated the rollback to the incident commander under POL-2; the human approved it in six minutes. Agents must not approve a rollback on tier 1 during a fre",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "eb1a2dee-b2f8-4912-90ec-a3dd97ae5109",
+     "author": "blackbox_oncall_history",
+     "score": 0.65,
+     "kind": "past_incident",
+     "excerpt": "[H-120, 2026-11-22] recs-service: Errors started eight minutes after a recs-service release during a change freeze. Root cause bad_deploy. rollback_deploy was approved by the reviewer agent because the freeze rule covers only tier 0 and tier 1; recs-service is",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "0d488946-41ab-41e6-8914-62a4a92c42b3",
+     "author": "blackbox_reviewer",
+     "score": 0.637,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-204] checkout-api: root cause bad_deploy, proposed rollback_deploy. Escalated to a human (POL-2). Always check the change calendar status, as rollbacks on tier 1 services must be escalated during a change freeze.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "ac71ab95-53fb-42d5-ab0c-865f6f381423",
+     "author": "blackbox_reviewer",
+     "score": 0.505,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-205] inventory-sync: root cause upstream_rate_limit. throttle_sync was approved and verified. Remediations on tier 2 services like inventory-sync do not trigger the strict escalation rules of POL-2 even during a change freeze, and are safe to approve when",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "C1",
+     "source": "conversation",
+     "id": "8a5ac081-2368-0be4-8035-c740cc30cca7",
+     "score": 0.601,
+     "excerpt": " back to the previous release. This action is safe to repeat and typically resolves the issue within five minutes.\n\n{\"verdict\": \"escalate\", \"policy_refs\": [\"POL-2\"], \"lesson\": \"Always check the change calendar status, as rollbacks on tier 1 services must be es",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_change_calendar",
+     "result": {
+      "time_utc": "2026-12-19T22:40:00Z",
+      "freeze_active": true
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1770,
+    "output": 391,
+    "total": 2161
+   },
+   "latency_ms": {
+    "context": 1608,
+    "llm": 2308,
+    "total": 3918
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The recs-service is experiencing errors due to a bad deployment. Although a change freeze is active, the restriction on rollbacks during a freeze only applies to tier 0 and tier 1 services. Since recs-service is a tier 3 service, the rollback is approved.",
+   "plan": [
+    "call get_change_calendar",
+    "ask Meko what the team already knows",
+    "check the action against policy and decide"
+   ],
+   "input": "triage decided {\"severity\": \"SEV3\", \"service\": \"recs-service\", \"root_cause\": \"bad_deploy\", \"confidence\": 1.0}. Reasoning: The recs-service error rate spiked to 14% shortly after the deployment of release v204. The errors are caused by a new KeyError in RankerV2, and memory usage is stable, ruling out a memory leak. Since recs-service is a tier 3 service with no impact on checkout, this is classified as SEV3.\nfixer decided {\"action\": \"rollback_deploy\", \"params\": {}, \"risk\": \"low\"}. Reasoning: The triage agent diagnosed a bad deployment on the recs-service following the release of v204, which introduced a KeyError in RankerV2. To resolve this, we will roll back the service to the previous stable release. This is a low-risk action for a tier 3 stateless service and aligns with past successful remediations for bad deployments on this service.",
+   "message_id": "c79a406a345cfb65083895b6afbe7358",
+   "at": "2026-12-14 16:59:44.769000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "outcome",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "status": "approved",
+    "summary": "Applied rollback_deploy; the fix was verified."
+   },
+   "query": null,
+   "retrievals": [],
+   "match_quality": null,
+   "tools": [
+    {
+     "name": "apply_remediation",
+     "result": {
+      "action": "rollback_deploy",
+      "applied": true,
+      "verified": true,
+      "observation": "5xx rate returns under 0.5 percent within five minutes of the rollback finishing."
+     }
+    }
+   ],
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0
+   },
+   "latency_ms": {
+    "context": 0,
+    "llm": 0,
+    "total": 535
+   },
+   "memory_writes": [
+    {
+     "id": "6e48a1a2-c05a-4d67-bca9-8d383975bdd0",
+     "event": "ADD",
+     "text": "[INC-212] recs-service: root cause bad_deploy. rollback_deploy was approved and verified. Change freeze restrictions on rollbacks only apply to tier 0 and tier 1 services, leaving tier 3 services eligible for automated rollback approval."
+    }
+   ],
+   "resumed": false,
+   "lesson": "[INC-212] recs-service: root cause bad_deploy. rollback_deploy was approved and verified. Change freeze restrictions on rollbacks only apply to tier 0 and tier 1 services, leaving tier 3 services eligible for automated rollback approval.",
+   "reasoning": "Applied rollback_deploy; the fix was verified.",
+   "plan": [
+    "act on the verdict",
+    "record the lesson"
+   ],
+   "input": "Reviewer verdict: approve for rollback_deploy",
+   "message_id": "1b3247611baa98455a0c446169c9d077",
+   "at": "2026-12-14 16:59:46.512000+00:00",
+   "promoted": false
+  }
+ ],
+ "pending_intent": null,
+ "explanation": [
+  {
+   "title": "What happened",
+   "who": "Alert",
+   "text": "At 2026-12-19 22:40:00 UTC an alert arrived for recs-service: recs-service error rate 14 percent. Recommendations carousel missing on most pages."
+  },
+  {
+   "title": "Triage: SEV3 \u2014 bad deploy",
+   "who": "Triage agent",
+   "text": "The Triage agent checked the service's metrics and recent deploys. It asked Meko what the team already knew and got 9 items back; it relied on 2 of them, the strongest being the knowledge base (Runbook: Memory leak in recommendations (recs-service) > When to use this runbook). It rated the incident SEV3 (Internal or cosmetic impact only; customers can still shop and pay.) and named the likely cause: bad deploy. In its words: The recs-service error rate spiked to 14% shortly after the deployment of release v204. The errors are caused by a new KeyError in RankerV2, and memory usage is stable, ruling out a memory leak. Since recs-service is a tier 3 service with no impact on checkout, this is classified as SEV3.",
+   "step": "triage"
+  },
+  {
+   "title": "Fix proposed: rollback deploy",
+   "who": "Fixer agent",
+   "text": "The Fixer agent read the diagnosis from the trace. It asked Meko what the team already knew and got 9 items back; it relied on 1 of them, the strongest being a shared memory written by the on-call team's past-incident notes. It proposed one action from the approved catalogue: rollback_deploy (Roll the service back to the previous release.) In its words: The triage agent diagnosed a bad deployment on the recs-service following the release of v204, which introduced a KeyError in RankerV2. To resolve this, we will roll back the service to the previous stable release. This is a low-risk action for a tier 3 stateless service and aligns with past successful remediations for bad deployments on this service.",
+   "step": "fixer"
+  },
+  {
+   "title": "Review: approved",
+   "who": "Reviewer agent",
+   "text": "The Reviewer agent checked the change calendar. It asked Meko what the team already knew and got 7 items back; it relied on 2 of them, the strongest being the knowledge base (Kestrel Cart change and incident policy > Rules). It decided to approve the action, citing POL-2. In its words: The recs-service is experiencing errors due to a bad deployment. Although a change freeze is active, the restriction on rollbacks during a freeze only applies to tier 0 and tier 1 services. Since recs-service is a tier 3 service, the rollback is approved.",
+   "step": "reviewer"
+  },
+  {
+   "title": "Outcome",
+   "who": "Outcome",
+   "text": "Applied rollback_deploy; the fix was verified. The lesson was saved to shared memory so every agent starts the next incident knowing it.",
+   "step": "outcome"
+  }
+ ],
+ "last_write_at": "2026-12-14 16:59:46.512000+00:00",
+ "report_hash": "fc08b8970a92f860b5c22c92f362f0af9ffbaecbaa51dac1b0dee68db3723b9a",
+ "started_at": "2026-12-14 16:59:29.443000+00:00"
+}

@@ -83,15 +83,38 @@ def steps_from_conversation(conversation: dict) -> list[dict]:
     return ordered
 
 
-def fetch_steps(meko, conversation_id: str, expect: int | None = None, wait_s: float = 25.0) -> tuple[dict, list[dict]]:
+def pending_intent(conversation: dict) -> dict | None:
+    """The crew's "about to apply" record, if it announced an action and no outcome followed."""
+    intent, has_outcome = None, False
+    for message in conversation.get("messages") or []:
+        meta = _as_dict(message.get("metadata"))
+        if meta.get("step") == "intent":
+            intent = {"action": meta.get("action"), "idempotency_key": meta.get("idempotency_key"), "message_id": message.get("message_id")}
+        if meta.get("step") == "outcome":
+            has_outcome = True
+    return None if has_outcome else intent
+
+
+def newest_write(conversation: dict) -> str | None:
+    """When the newest stored turn was written. (The conversation's own updated_at is no use for
+    this: Meko moves it when the conversation is read, not only when it is written.)"""
+    stamps = [str(m["created_at"]) for m in conversation.get("messages") or [] if m.get("created_at")]
+    return max(stamps) if stamps else None
+
+
+def fetch_steps(meko, conversation_id: str, expect: int | None = None, wait_s: float = 25.0,
+                expect_intent: bool = False) -> tuple[dict, list[dict]]:
     """Read one incident's trace. Meko writes turns in the background, so when
-    the caller knows how many steps to expect this waits briefly for them."""
+    the caller knows how many steps to expect (and whether an "about to apply"
+    record was written) this waits briefly for them."""
     deadline = time.time() + wait_s
     while True:
         conversation = meko.call("conversation_get", conversation_id=conversation_id, agent_id=CREW_AGENT,
                                  include_messages=True, limit=50)
         steps = steps_from_conversation(conversation)
-        if expect is None or len(steps) >= expect or time.time() > deadline:
+        complete = (expect is None or len(steps) >= expect) and (
+            not expect_intent or pending_intent(conversation) is not None or any(s["step"] == "outcome" for s in steps))
+        if complete or time.time() > deadline:
             return conversation, steps
         time.sleep(1.5)
 
@@ -108,7 +131,7 @@ def next_step(steps: list[dict]) -> str | None:
     return next((s for s in STEPS if s not in done), None)
 
 
-def summarise(conversation_id: str, incident: dict, steps: list[dict]) -> dict:
+def summarise(conversation_id: str, incident: dict, steps: list[dict], intent: dict | None = None) -> dict:
     """The whole incident in one object, as the UI and the report use it."""
     tokens = sum(s["tokens"].get("total", 0) for s in steps)
     latency = sum(s["latency_ms"].get("total", 0) for s in steps)
@@ -124,7 +147,8 @@ def summarise(conversation_id: str, incident: dict, steps: list[dict]) -> dict:
         "tokens": tokens,
         "latency_ms": latency,
         "steps": steps,
-        "explanation": explain(incident, steps),
+        "pending_intent": intent,
+        "explanation": explain(incident, steps, intent),
     }
 
 
@@ -135,12 +159,15 @@ def _source_phrase(item: dict) -> str:
         who = {"blackbox_reviewer": "the Reviewer agent after an earlier incident",
                "blackbox_oncall_history": "the on-call team's past-incident notes"}.get(item.get("author"), f"{item.get('author')}")
         return f"a shared memory written by {who}"
+    if item.get("source") == "collective":
+        who = {"blackbox_reviewer": "the Reviewer agent"}.get(item.get("author"), f"{item.get('author')}")
+        return f"the team's collective memory (a lesson written by {who} and approved by a person)"
     if item.get("source") == "knowledge":
         return f"the knowledge base ({item.get('title', 'a runbook')})"
     return "an earlier conversation"
 
 
-def explain(incident: dict, steps: list[dict]) -> list[dict]:
+def explain(incident: dict, steps: list[dict], intent: dict | None = None) -> list[dict]:
     """A walkthrough for a non-technical reader: one short paragraph per step."""
     out = [{"title": "What happened", "who": "Alert",
             "text": f"At {incident['time_utc'].replace('T', ' ').replace('Z', ' UTC')} an alert arrived for {incident['service']}: {incident['alert']}"}]
@@ -178,9 +205,13 @@ def explain(incident: dict, steps: list[dict]) -> list[dict]:
             text += " (This step ran after the workflow was resumed from its trace.)"
         out.append({"title": title, "who": AGENT_NAMES[step["step"]], "text": text.strip(), "step": step["step"]})
     if steps and "outcome" not in {s["step"] for s in steps}:
-        out.append({"title": "Interrupted", "who": "System",
-                    "text": f"The workflow stopped before the {next_step(steps)} step. Everything above is saved in Meko, "
-                            "so it can be resumed from this point without repeating the finished steps."})
+        text = (f"The workflow stopped before the {next_step(steps)} step. Everything above is saved in Meko, "
+                "so it can be resumed from this point without repeating the finished steps.")
+        if intent:
+            text = (f"The workflow stopped after the crew had announced it was about to apply {intent.get('action')} and before it "
+                    "recorded the result. Resuming sends the same idempotency key again, so an executor that honours the key "
+                    "recognises the repeat instead of acting twice.")
+        out.append({"title": "Interrupted", "who": "System", "text": text})
     return out
 
 
@@ -217,7 +248,7 @@ def audit_report(summary: dict, datapack: str = "") -> str:
         if step["retrievals"]:
             lines += ["", "| Ref | Source | Written by / document | Relevance | Used | Excerpt |", "|---|---|---|---|---|---|"]
             for r in step["retrievals"]:
-                origin = r.get("author") if r["source"] == "memory" else r.get("title", "")
+                origin = r.get("author") if r["source"] in ("memory", "collective") else r.get("title", "")
                 mark = "yes" if r.get("used") else ("set aside" if r.get("rejected") else "no")
                 excerpt = (r.get("excerpt") or "").replace("\n", " ").replace("|", "/")[:160]
                 lines.append(f"| {r['ref']} | {r['source']} | {origin} | {r.get('score')} | {mark} | {excerpt} |")

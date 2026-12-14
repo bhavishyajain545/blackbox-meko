@@ -52,23 +52,32 @@ def upload_document(meko: MekoClient, conversation_id: str, filename: str, text:
     return grant["key"]
 
 
-def wait_indexed(meko: MekoClient, conversation_id: str, keys: dict[str, str], timeout: float = 600) -> dict[str, str]:
-    states: dict[str, str] = {}
+def wait_indexed(meko: MekoClient, conversation_id: str, keys: dict[str, str], timeout: float = 900) -> dict[str, str]:
+    """Wait until Meko has indexed the uploaded files.
+
+    One cheap call (datapack_describe) is polled until the file count is reached and the
+    chunk count has stopped growing; each file's own status is read once at the end. That
+    keeps the wait well inside Meko's per-key request limit even for many files.
+    """
     deadline = time.time() + timeout
-    pending = dict(keys)
-    while pending and time.time() < deadline:
-        for filename, key in list(pending.items()):
-            status = meko.call("knowledgebase_document_status", document_key=key, conversation_id=conversation_id, agent_id=SEED_AGENT)
-            state = str(status.get("state") or status.get("status") or "unknown").lower()
-            states[filename] = state
-            if state in ("indexed", "ready", "completed", "complete", "done", "failed", "error"):
-                pending.pop(filename)
-        if pending:
-            time.sleep(10)
+    last_chunks, steady = -1, 0
+    while time.time() < deadline:
+        pack = meko.call("datapack_describe", conversation_id=conversation_id, include_status=True)
+        files, chunks = pack.get("knowledge_base_file_count") or 0, pack.get("knowledge_chunk_count") or 0
+        steady = steady + 1 if (files >= len(keys) and chunks == last_chunks and chunks > 0) else 0
+        last_chunks = chunks
+        if steady >= 2:
+            break
+        time.sleep(10)
+    states: dict[str, str] = {}
+    for filename, key in keys.items():
+        status = meko.call("knowledgebase_document_status", document_key=key, conversation_id=conversation_id, agent_id=SEED_AGENT)
+        states[filename] = str(status.get("state") or status.get("status") or "unknown").lower()
+        time.sleep(1.5)
     return states
 
 
-def seed(name: str, skip_kb: bool = False, skip_memory: bool = False) -> str:
+def seed(name: str, skip_kb: bool = False, skip_memory: bool = False, large: bool = False) -> str:
     meko = MekoClient(datapack_id="")
     datapack_id = ensure_datapack(meko, name)
     meko.datapack_id = datapack_id
@@ -78,10 +87,15 @@ def seed(name: str, skip_kb: bool = False, skip_memory: bool = False) -> str:
     cid = conversation["id"]
 
     if not skip_kb:
+        files = dict(world.runbook_files())
+        if large:  # the scale experiment: the same knowledge base plus the rest of the wiki
+            from . import haystack
+            files.update(haystack.distractor_files())
         keys = {}
-        for filename, text in world.runbook_files().items():
+        for filename, text in files.items():
             keys[filename] = upload_document(meko, cid, filename, text)
-            print(f"uploaded {filename}")
+            print(f"uploaded {filename}", flush=True)
+            time.sleep(1.0)  # stay well inside the per-key request limit
         states = wait_indexed(meko, cid, keys)
         for filename, state in states.items():
             print(f"  {filename}: {state}")
@@ -90,6 +104,7 @@ def seed(name: str, skip_kb: bool = False, skip_memory: bool = False) -> str:
         for item in world.load_history():
             meko.call("memory_add", text=world.history_note(item), conversation_id=cid, agent_id=SEED_AGENT,
                       metadata={"kind": "past_incident", "incident": item["id"], "service": item["service"]})
+            time.sleep(0.5)
         print(f"stored {len(world.load_history())} past-incident memories")
 
     print(f"\nAdd this line to .env:\nMEKO_DATAPACK_ID={datapack_id}")
@@ -101,5 +116,6 @@ if __name__ == "__main__":
     parser.add_argument("--name", default="blackbox-incident-crew")
     parser.add_argument("--skip-kb", action="store_true")
     parser.add_argument("--skip-memory", action="store_true")
+    parser.add_argument("--large", action="store_true", help="also upload the 108 extra runbooks of the scale experiment")
     args = parser.parse_args()
-    seed(args.name, args.skip_kb, args.skip_memory)
+    seed(args.name, args.skip_kb, args.skip_memory, args.large)

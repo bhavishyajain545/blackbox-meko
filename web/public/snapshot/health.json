@@ -1,9 +1,9 @@
 {
  "quality": {
-  "pct": 42,
+  "pct": 36,
   "potential_pct": 100,
-  "searches": 50,
-  "high": 21
+  "searches": 45,
+  "high": 16
  },
  "window": {
   "from": "2026-12-01T00:00:00Z",
@@ -34,11 +34,11 @@
    "title": "Add context for 29 searches that found little or nothing",
    "why": "These searches found little or nothing, usually because the datapack does not cover the topic yet. Add a memory or a document that answers them, then re-run them to check.",
    "searches": 29,
-   "points": 58,
+   "points": 64,
    "examples": [
-    "Policy and past decisions: may an agent approve raise_redis_pool on checkout-api",
     "Policy and past decisions: may an agent approve rotate_certificate on auth-servi",
-    "Policy and past decisions: may an agent approve scale_out_workers on notificatio"
+    "Policy and past decisions: may an agent approve scale_out_workers on notificatio",
+    "Policy and past decisions: may an agent approve raise_redis_pool on checkout-api"
    ]
   },
   {

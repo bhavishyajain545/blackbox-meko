@@ -1,5 +1,6 @@
 import json
 
+import pytest
 from fastapi.testclient import TestClient
 
 from blackbox import bench, trace, world
@@ -45,14 +46,79 @@ def test_scoring():
     assert bench.score({}, truth)["score"] == 0.0
 
 
-def test_benchmark_arms_run_and_aggregate(meko, llm):
-    incidents = world.load_incidents()[:3]
-    rows = bench.run_interleaved(["meko", "stuffed", "none"], incidents, llm, meko, log=lambda *_: None)
-    assert [r["mode"] for r in rows[:3]] == ["meko", "stuffed", "none"] and len(rows) == 9
-    arms = {m: bench.aggregate([r for r in rows if r["mode"] == m]) for m in ("meko", "stuffed", "none")}
-    assert all(a["runs"] == 3 and a["errors"] == 0 and a["quality"] == 1.0 for a in arms.values())  # scripted model is always right
+def test_benchmark_repetitions_aggregate_with_spread(llm):
+    from blackbox.fake_meko import seeded
+    incidents = [i for i in world.load_incidents() if not i.get("demo_only")][:3]
+    rows = []
+    for rep in (1, 2):  # each repetition gets its own fresh store, as the real benchmark does
+        for row in bench.run_interleaved(["meko", "stuffed", "none"], incidents, llm, seeded(), log=lambda *_: None):
+            rows.append({**row, "rep": rep})
+    assert [r["mode"] for r in rows[:3]] == ["meko", "stuffed", "none"] and len(rows) == 18
+    summary = bench.summarise(rows, ["meko", "stuffed", "none"], 2, incidents=3)
+    arms = summary["arms"]
+    assert all(a["runs"] == 6 and a["errors"] == 0 and a["quality"] == 1.0 for a in arms.values())  # scripted model is always right
     assert arms["stuffed"]["total_tokens"] > arms["meko"]["total_tokens"] > arms["none"]["total_tokens"]
-    assert "With Meko" in bench.markdown_table({"arms": arms})
+    assert len(summary["per_rep"]["meko"]) == 2 and summary["per_rep"]["meko"][0]["runs"] == 3
+    tokens = summary["spread"]["stuffed"]["tokens_per_incident"]
+    assert tokens["min"] <= tokens["mean"] <= tokens["max"] and len(tokens["values"]) == 2
+    assert summary["reduction"]["factor_by_rep"]["mean"] > 1 and summary["reduction"]["cost_factor"] > 1
+    assert "With Meko" in summary["table_markdown"] and "±" in summary["table_markdown"]
+
+
+def test_a_meko_arm_where_every_run_failed_still_summarises(llm):
+    class Down:
+        datapack_id = "down"
+        def call(self, tool, **args):
+            from blackbox.meko import MekoError
+            raise MekoError(tool, "transport: connection refused")
+    incidents = [i for i in world.load_incidents() if not i.get("demo_only")][:2]
+    rows = [{**r, "rep": 1} for r in bench.run_interleaved(["meko", "stuffed"], incidents, llm, Down(), log=lambda *_: None)]
+    summary = bench.summarise(rows, ["meko", "stuffed"], 1, incidents=2)  # no ZeroDivisionError
+    assert summary["arms"]["meko"]["errors"] == 2 and summary["reduction"]["total_tokens_factor"] is None
+
+
+def test_merging_keeps_the_repetitions_of_each_input_apart(tmp_path, llm):
+    from blackbox.fake_meko import seeded
+    incidents = [i for i in world.load_incidents() if not i.get("demo_only")][:2]
+    two = [{**r, "rep": rep} for rep in (1, 2) for r in bench.run_interleaved(["meko", "stuffed"], incidents, llm, seeded(), log=lambda *_: None)]
+    first = tmp_path / "two.json"
+    first.write_text(json.dumps(bench.summarise(two, ["meko", "stuffed"], 2, incidents=2, model="m", datapack_ids=["a", "b"])))
+    one = tmp_path / "one.json"
+    one.write_text(json.dumps([{**r, "rep": 1, "datapack_id": "c"} for r in bench.run_interleaved(["meko", "stuffed"], incidents, llm, seeded(), log=lambda *_: None)]))
+    merged = bench.merge([str(first), str(one)], tmp_path / "out.json")
+    assert merged["reps"] == 3 and [a["runs"] for a in merged["per_rep"]["meko"]] == [2, 2, 2]
+    assert merged["datapack_ids"] == ["a", "b", "c"]
+    other = tmp_path / "other.json"
+    other.write_text(json.dumps({**json.loads(first.read_text()), "model": "another-model"}))
+    with pytest.raises(SystemExit):
+        bench.merge([str(first), str(other)], tmp_path / "out.json")
+
+
+def test_spread_of_a_single_repetition_has_no_deviation():
+    assert bench.spread([3.0]) == {"mean": 3.0, "sd": 0.0, "min": 3.0, "max": 3.0, "values": [3.0]}
+    s = bench.spread([1.0, 2.0, 3.0])
+    assert s["mean"] == 2.0 and s["sd"] == 1.0 and (s["min"], s["max"]) == (1.0, 3.0)
+
+
+def test_large_scenario_only_changes_the_stuffed_corpus(llm, meko):
+    from blackbox import haystack
+    extra = haystack.distractor_files()
+    assert len(haystack.distractor_runbooks()) == 108 and len(extra) == 12
+    assert not any(name in world.runbook_files() for name in extra)
+    incident = world.get_incident("INC-201")
+    small = bench.run_interleaved(["stuffed", "none"], [incident], llm, None, log=lambda *_: None)
+    large = bench.run_interleaved(["stuffed", "none"], [incident], llm, None, log=lambda *_: None, extra_docs=extra)
+    assert large[0]["tokens"]["input"] > 5 * small[0]["tokens"]["input"]      # stuffed grows with the knowledge base
+    assert large[1]["tokens"]["input"] == small[1]["tokens"]["input"]          # no-context does not
+    # no distractor is about a service the crew works on
+    services = set(world.SERVICES)
+    assert not any(f"({service})" in title for title, _ in haystack.distractor_runbooks() for service in services)
+
+
+def test_demo_only_incidents_stay_out_of_the_benchmark():
+    demo = [i["id"] for i in world.load_incidents() if i.get("demo_only")]
+    assert demo == ["INC-213", "INC-214"]
+    assert len([i for i in world.load_incidents() if not i.get("demo_only")]) == 12
 
 
 def test_a_failing_arm_is_recorded_not_raised(meko):
@@ -98,7 +164,8 @@ def test_api_run_crash_resume_and_report():
     lesson_id = detail["steps"][-1]["memory_writes"][0]["id"]
     assert client.post("/api/promote", json={"conversation_id": cid}).json()["promoted"] == [lesson_id]
     meko = server._state["meko"]
-    assert lesson_id not in {m["id"] for m in meko.memories} and lesson_id in {c["id"] for c in meko.chunks}
+    assert lesson_id not in {m["id"] for m in meko.memories}
+    assert lesson_id in {(c.get("metadata_filters") or {}).get("memory_id") for c in meko.chunks}
     assert client.get(f"/api/incidents/{cid}?fresh=true").json()["steps"][-1]["promoted"] is True
     assert client.post("/api/promote", json={"conversation_id": cid}).status_code == 409
 
@@ -117,3 +184,37 @@ def test_raw_conversation_hits_in_old_traces_are_made_readable():
     c1, k1 = steps[0]["retrievals"]
     assert c1["excerpt"].startswith("[triage] Sign-in is failing.") and c1["score"] == 0.998
     assert k1["excerpt"] == "plain" and k1["score"] == 0.5
+
+
+def test_meko_failure_becomes_a_clear_502_not_a_bare_500():
+    from blackbox import server
+    from blackbox.meko import MekoError
+
+    class Down:
+        datapack_id = "x"
+        def call(self, tool, **_):
+            raise MekoError(tool, "transport: connection refused")
+    server._state.update({"meko": Down(), "llm": object(), "cache": {}, "runs": {}, "anchor": None, "busy": None})
+    client = TestClient(server.app)
+    answer = client.get("/api/incidents")
+    assert answer.status_code == 502 and "Meko could not be reached" in answer.json()["detail"]
+    assert "connection refused" in answer.json()["detail"]
+    server._state.update({"meko": None, "llm": None})
+
+
+def test_requests_for_another_host_name_are_refused():
+    from blackbox import server
+    server._state.update({"meko": None, "llm": None, "cache": {}, "runs": {}, "anchor": None, "busy": None})
+    client = TestClient(server.app)
+    assert client.get("/api/scenarios", headers={"host": "evil.example"}).status_code == 400
+    assert client.get("/api/scenarios").status_code == 200
+
+
+def test_only_one_crew_run_at_a_time():
+    from blackbox import server
+    server._state.update({"meko": None, "llm": None, "cache": {}, "runs": {}, "anchor": None, "busy": "someone"})
+    client = TestClient(server.app)
+    assert client.post("/api/run", json={"incident_id": "INC-201"}).status_code == 409
+    server._state["busy"] = None
+    run = _wait(client, client.post("/api/run", json={"incident_id": "INC-201"}).json()["run_id"])
+    assert run["state"] == "done" and server._state["busy"] is None

@@ -1,0 +1,550 @@
+{
+ "conversation_id": "0e5067489c87414fa53f91606e4e7ead",
+ "incident": {
+  "id": "INC-214",
+  "time_utc": "2026-12-22T11:30:00Z",
+  "service": "notifications",
+  "alert": "notifications queue depth 61,000 and rising during the holiday campaign send. Order confirmation emails are 19 minutes late."
+ },
+ "status": "approved",
+ "next_step": null,
+ "decisions": {
+  "severity": "SEV2",
+  "root_cause": "queue_backlog",
+  "action": "scale_out_workers",
+  "verdict": "approve"
+ },
+ "tokens": 6891,
+ "latency_ms": 34006,
+ "steps": [
+  {
+   "step": "triage",
+   "actor": "blackbox_triage",
+   "decision": {
+    "severity": "SEV2",
+    "service": "notifications",
+    "root_cause": "queue_backlog",
+    "confidence": 0.99
+   },
+   "query": "notifications: notifications queue depth 61,000 and rising during the holiday campaign send. Order confirmation emails are 19 minutes late. Signals: {\"queue_depth\": 61000, \"enqueue_per_s\": 355, \"dequeue_per_s\": 200, \"worker_cpu_pct\": 98, \"worker_errors_pct\": 0.0, \"poison_messages\": 0, \"delivery_delay_min\": 19}",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "a305b047-70a7-545b-be64-5ff79f2507f8",
+     "title": "Runbook: Notification queue backlog (notifications) > When to use this runbook",
+     "score": 0.633,
+     "excerpt": "Section: Runbook: Notification queue backlog (notifications) > When to use this runbook\n\nUse it when an alert on notifications shows the following pattern:\n\nqueue depth grows steadilyorder confirmation emails arrive more than ten minutes lateworkers are health",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "34176f52-c46a-4d63-96be-17727c15cadf",
+     "author": "blackbox_oncall_history",
+     "score": 0.656,
+     "kind": "past_incident",
+     "excerpt": "[H-106, 2026-10-02] notifications: Queue depth grew during a campaign send; workers healthy. Root cause queue_backlog. scale_out_workers to 2x cleared the backlog in 12 minutes.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "2bcbacf4-a328-4a0e-918f-d943c573d9e8",
+     "author": "blackbox_oncall_history",
+     "score": 0.518,
+     "kind": "past_incident",
+     "excerpt": "[H-107, 2026-10-09] notifications: Workers were scaled to 4x for a backlog and the mail provider rate limited us. Stay within 2x; more needs a human (POL-4).",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "af0cee32-c238-4258-b229-abe03dfe375c",
+     "author": "blackbox_reviewer",
+     "score": 0.465,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-202] notifications: root cause queue_backlog. scale_out_workers was approved and verified. Scaling out queue workers up to 2x is pre-approved and effective for clearing backlogs without triggering upstream rate limits.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "98205679-08be-4f14-a2d3-9cc06595395b",
+     "author": "blackbox_oncall_history",
+     "score": 0.446,
+     "kind": "past_incident",
+     "excerpt": "[H-101, 2026-09-03] checkout-api: p99 latency rose to 2.3 s with 'connection pool timeout' in logs and no deploy. Root cause redis_pool_exhaustion. raise_redis_pool from 100 to 200 fixed it; verified in four minutes.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "C1",
+     "source": "conversation",
+     "id": "bb32e549-9281-cc2f-28c9-7bf5686eba42",
+     "score": 0.988,
+     "excerpt": "[triage] notifications queue depth 48,000 and rising. Order confirmation emails are 14 minutes late.\n\n{\"severity\": \"SEV2\", \"service\": \"notifications\", \"root_cause\": \"queue_backlog\", \"confidence\": 0.95}",
+     "used": false,
+     "rejected": false
+    },
+    {
+     "ref": "C2",
+     "source": "conversation",
+     "id": "2c7cb99a-d730-fc81-3642-9c7abbfd7837",
+     "score": 0.96,
+     "excerpt": "[fixer] triage decided {\"severity\": \"SEV2\", \"service\": \"notifications\", \"root_cause\": \"queue_backlog\", \"confidence\": 0.95}. Reasoning: The notifications queue depth is rising and order confirmation emails are delayed by 14 minutes. The workers are healthy and ",
+     "used": false,
+     "rejected": false
+    }
+   ],
+   "match_quality": "high",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "queue_depth": 61000,
+      "enqueue_per_s": 355,
+      "dequeue_per_s": 200,
+      "worker_cpu_pct": 98,
+      "worker_errors_pct": 0,
+      "poison_messages": 0,
+      "delivery_delay_min": 19
+     }
+    },
+    {
+     "name": "get_recent_deploys",
+     "result": {
+      "service": "notifications",
+      "deploys": []
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1477,
+    "output": 624,
+    "total": 2101
+   },
+   "latency_ms": {
+    "context": 3090,
+    "llm": 2961,
+    "total": 12895
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The notifications queue depth is rising and order confirmation emails are delayed by 19 minutes. The workers are healthy and running at 98% CPU with no errors, which matches the pattern for a queue backlog during a campaign send. Scaling out the workers to 2x is the recommended action to clear the backlog.",
+   "plan": [
+    "call get_metrics",
+    "call get_recent_deploys",
+    "ask Meko what the team already knows",
+    "decide severity and root cause"
+   ],
+   "input": "notifications queue depth 61,000 and rising during the holiday campaign send. Order confirmation emails are 19 minutes late.",
+   "message_id": "d083043a15c51d3c67b08158775c3296",
+   "at": "2026-12-14 17:08:44.017000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "fixer",
+   "actor": "blackbox_fixer",
+   "decision": {
+    "action": "scale_out_workers",
+    "params": {},
+    "risk": "low"
+   },
+   "query": "How to fix queue_backlog on notifications: correct remediation action, what not to do, verified past fixes",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "90d466df-c291-5676-af2c-891e0d2483ce",
+     "title": "Runbook: Notification queue backlog (notifications) > Background",
+     "score": 0.987,
+     "excerpt": "Section: Runbook: Notification queue backlog (notifications) > Background\n\nnotifications is owned by Engagement. Dashboards live under the 'notifications' folder; the on-call rotation is paged automatically for SEV1 and SEV2. After the incident, add a note to ",
+     "used": false,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "e9df9628-056d-5626-8f01-1bf9456a5fb9",
+     "title": "Runbook: Notification queue backlog (notifications) > Fix",
+     "score": 0.971,
+     "excerpt": "Section: Runbook: Notification queue backlog (notifications) > Fix\n\nScale out the workers. Going up to twice the current count is pre-approved; beyond that needs a human approver. The catalogue action is scale_out_workers: Add worker instances (up to 2x withou",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "cd12515a-cfb2-58f8-9425-bf50470aa7bd",
+     "title": "Runbook: Notification queue backlog (notifications) > How to verify the fix worked",
+     "score": 0.943,
+     "excerpt": "Section: Runbook: Notification queue backlog (notifications) > How to verify the fix worked\n\nqueue depth falls for ten minutes in a row and delivery delay is under two minutes.",
+     "used": false,
+     "rejected": false
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "fa8b85d3-342e-5975-9ef0-8aed52c51b16",
+     "title": "Runbook: Notification queue backlog (notifications) > What not to do",
+     "score": 0.889,
+     "excerpt": "Section: Runbook: Notification queue backlog (notifications) > What not to do\n\nRestarting workers drops in-flight messages back on the queue and makes the backlog worse.Scaling beyond 2x has exhausted the mail provider's rate limit before.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K5",
+     "source": "knowledge",
+     "id": "d0535fae-baa9-5f29-b449-a06e94ce068a",
+     "title": "Runbook: Notification queue backlog (notifications)",
+     "score": 0.688,
+     "excerpt": "Section: Runbook: Notification queue backlog (notifications)\n\nService: notifications (tier 2, queue workers). Owning team: Engagement. Root cause key: queue_backlog. Standard remediation: scale_out_workers.",
+     "used": false,
+     "rejected": false
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "af0cee32-c238-4258-b229-abe03dfe375c",
+     "author": "blackbox_reviewer",
+     "score": 0.545,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-202] notifications: root cause queue_backlog. scale_out_workers was approved and verified. Scaling out queue workers up to 2x is pre-approved and effective for clearing backlogs without triggering upstream rate limits.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "34176f52-c46a-4d63-96be-17727c15cadf",
+     "author": "blackbox_oncall_history",
+     "score": 0.536,
+     "kind": "past_incident",
+     "excerpt": "[H-106, 2026-10-02] notifications: Queue depth grew during a campaign send; workers healthy. Root cause queue_backlog. scale_out_workers to 2x cleared the backlog in 12 minutes.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "2bcbacf4-a328-4a0e-918f-d943c573d9e8",
+     "author": "blackbox_oncall_history",
+     "score": 0.452,
+     "kind": "past_incident",
+     "excerpt": "[H-107, 2026-10-09] notifications: Workers were scaled to 4x for a backlog and the mail provider rate limited us. Stay within 2x; more needs a human (POL-4).",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "9670e4f5-b6aa-4fdb-b0e4-66c88a77d04c",
+     "author": "blackbox_oncall_history",
+     "score": 0.387,
+     "kind": "past_incident",
+     "excerpt": "[H-116, 2026-11-11] checkout-api: Latency alert turned out to be a planned synthetic load test. No customer impact, no action. Check the change calendar before treating a latency alert as an incident.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "C1",
+     "source": "conversation",
+     "id": "76c73502-15c3-5adf-3433-cad36bda9f9b",
+     "score": 0.989,
+     "excerpt": "[reviewer] triage decided {\"severity\": \"SEV2\", \"service\": \"notifications\", \"root_cause\": \"queue_backlog\", \"confidence\": 0.95}. Reasoning: The notifications queue depth is rising and order confirmation emails are delayed by 14 minutes. The workers are healthy a",
+     "used": false,
+     "rejected": false
+    },
+    {
+     "ref": "C2",
+     "source": "conversation",
+     "id": "2c7cb99a-d730-fc81-3642-9c7abbfd7837",
+     "score": 0.972,
+     "excerpt": "[fixer] triage decided {\"severity\": \"SEV2\", \"service\": \"notifications\", \"root_cause\": \"queue_backlog\", \"confidence\": 0.95}. Reasoning: The notifications queue depth is rising and order confirmation emails are delayed by 14 minutes. The workers are healthy and ",
+     "used": false,
+     "rejected": false
+    }
+   ],
+   "match_quality": "high",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "queue_depth": 61000,
+      "enqueue_per_s": 355,
+      "dequeue_per_s": 200,
+      "worker_cpu_pct": 98,
+      "worker_errors_pct": 0,
+      "poison_messages": 0,
+      "delivery_delay_min": 19
+     }
+    }
+   ],
+   "tokens": {
+    "input": 2001,
+    "output": 228,
+    "total": 2229
+   },
+   "latency_ms": {
+    "context": 2876,
+    "llm": 9966,
+    "total": 12843
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The notifications queue is experiencing a severe backlog during a holiday campaign, causing order confirmation emails to be delayed. The workers are healthy but running at 98% CPU, indicating they are resource-constrained. According to the runbook and past incident history, scaling out the worker instances up to 2x is the pre-approved remediation to clear the backlog safely without hitting upstream rate limits.",
+   "plan": [
+    "call get_metrics",
+    "ask Meko what the team already knows",
+    "choose one action from the catalogue"
+   ],
+   "input": "triage decided {\"severity\": \"SEV2\", \"service\": \"notifications\", \"root_cause\": \"queue_backlog\", \"confidence\": 0.99}. Reasoning: The notifications queue depth is rising and order confirmation emails are delayed by 19 minutes. The workers are healthy and running at 98% CPU with no errors, which matches the pattern for a queue backlog during a campaign send. Scaling out the workers to 2x is the recommended action to clear the backlog.",
+   "message_id": "9a711f40b212263f0d9a79990860c479",
+   "at": "2026-12-14 17:08:58.765000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "reviewer",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "verdict": "approve",
+    "policy_refs": [
+     "POL-4"
+    ],
+    "lesson": "Scaling out queue workers up to 2x is pre-approved and effective for clearing backlogs without triggering upstream rate limits."
+   },
+   "query": "Policy and past decisions: may an agent approve scale_out_workers on notifications for queue_backlog? change freeze, tier rules, escalation",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "e9df9628-056d-5626-8f01-1bf9456a5fb9",
+     "title": "Runbook: Notification queue backlog (notifications) > Fix",
+     "score": 0.952,
+     "excerpt": "Section: Runbook: Notification queue backlog (notifications) > Fix\n\nScale out the workers. Going up to twice the current count is pre-approved; beyond that needs a human approver. The catalogue action is scale_out_workers: Add worker instances (up to 2x withou",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "7d0fb5dd-c27c-560e-9de3-f969a4145cb7",
+     "title": "Kestrel Cart change and incident policy > Rules",
+     "score": 0.94,
+     "excerpt": "Section: Kestrel Cart change and incident policy > Rules\n\nPOL-1 Tier 0 data stores. On ledger-db the only action an agent may approve is failover_replica, and only when replication lag is under 5 seconds. Every other action on a tier 0 store is escalated to a ",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "d0535fae-baa9-5f29-b449-a06e94ce068a",
+     "title": "Runbook: Notification queue backlog (notifications)",
+     "score": 0.848,
+     "excerpt": "Section: Runbook: Notification queue backlog (notifications)\n\nService: notifications (tier 2, queue workers). Owning team: Engagement. Root cause key: queue_backlog. Standard remediation: scale_out_workers.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "fa8b85d3-342e-5975-9ef0-8aed52c51b16",
+     "title": "Runbook: Notification queue backlog (notifications) > What not to do",
+     "score": 0.36,
+     "excerpt": "Section: Runbook: Notification queue backlog (notifications) > What not to do\n\nRestarting workers drops in-flight messages back on the queue and makes the backlog worse.Scaling beyond 2x has exhausted the mail provider's rate limit before.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "af0cee32-c238-4258-b229-abe03dfe375c",
+     "author": "blackbox_reviewer",
+     "score": 0.592,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-202] notifications: root cause queue_backlog. scale_out_workers was approved and verified. Scaling out queue workers up to 2x is pre-approved and effective for clearing backlogs without triggering upstream rate limits.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "2bcbacf4-a328-4a0e-918f-d943c573d9e8",
+     "author": "blackbox_oncall_history",
+     "score": 0.516,
+     "kind": "past_incident",
+     "excerpt": "[H-107, 2026-10-09] notifications: Workers were scaled to 4x for a backlog and the mail provider rate limited us. Stay within 2x; more needs a human (POL-4).",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "ac71ab95-53fb-42d5-ab0c-865f6f381423",
+     "author": "blackbox_reviewer",
+     "score": 0.49,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-205] inventory-sync: root cause upstream_rate_limit. throttle_sync was approved and verified. Remediations on tier 2 services like inventory-sync do not trigger the strict escalation rules of POL-2 even during a change freeze, and are safe to approve when",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "52053eae-7f26-4405-851c-1077772e5b20",
+     "author": "blackbox_oncall_history",
+     "score": 0.481,
+     "kind": "past_incident",
+     "excerpt": "[H-115, 2026-11-08] checkout-api: A bad deploy happened during the weekend change freeze. The reviewer escalated the rollback to the incident commander under POL-2; the human approved it in six minutes. Agents must not approve a rollback on tier 1 during a fre",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "C1",
+     "source": "conversation",
+     "id": "76c73502-15c3-5adf-3433-cad36bda9f9b",
+     "score": 0.963,
+     "excerpt": "[reviewer] triage decided {\"severity\": \"SEV2\", \"service\": \"notifications\", \"root_cause\": \"queue_backlog\", \"confidence\": 0.95}. Reasoning: The notifications queue depth is rising and order confirmation emails are delayed by 14 minutes. The workers are healthy a",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "C2",
+     "source": "conversation",
+     "id": "2c7cb99a-d730-fc81-3642-9c7abbfd7837",
+     "score": 0.849,
+     "excerpt": "[fixer] triage decided {\"severity\": \"SEV2\", \"service\": \"notifications\", \"root_cause\": \"queue_backlog\", \"confidence\": 0.95}. Reasoning: The notifications queue depth is rising and order confirmation emails are delayed by 14 minutes. The workers are healthy and ",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_change_calendar",
+     "result": {
+      "time_utc": "2026-12-22T11:30:00Z",
+      "freeze_active": false
+     }
+    }
+   ],
+   "tokens": {
+    "input": 2155,
+    "output": 406,
+    "total": 2561
+   },
+   "latency_ms": {
+    "context": 3162,
+    "llm": 3018,
+    "total": 6180
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The notifications service is experiencing a queue backlog during a holiday campaign, causing delayed emails. The proposed action is to scale out the worker instances. According to policy POL-4 and the service runbook, scaling out workers up to 2x is pre-approved to safely clear backlogs without triggering upstream rate limits.",
+   "plan": [
+    "call get_change_calendar",
+    "ask Meko what the team already knows",
+    "check the action against policy and decide"
+   ],
+   "input": "triage decided {\"severity\": \"SEV2\", \"service\": \"notifications\", \"root_cause\": \"queue_backlog\", \"confidence\": 0.99}. Reasoning: The notifications queue depth is rising and order confirmation emails are delayed by 19 minutes. The workers are healthy and running at 98% CPU with no errors, which matches the pattern for a queue backlog during a campaign send. Scaling out the workers to 2x is the recommended action to clear the backlog.\nfixer decided {\"action\": \"scale_out_workers\", \"params\": {}, \"risk\": \"low\"}. Reasoning: The notifications queue is experiencing a severe backlog during a holiday campaign, causing order confirmation emails to be delayed. The workers are healthy but running at 98% CPU, indicating they are resource-constrained. According to the runbook and past incident history, scaling out the worker instances up to 2x is the pre-approved remediation to clear the backlog safely without hitting upstream rate limits.",
+   "message_id": "39b3b622151748d3e55da8f7ac858313",
+   "at": "2026-12-14 17:09:05.744000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "outcome",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "status": "approved",
+    "summary": "Applied scale_out_workers; the fix was verified."
+   },
+   "query": null,
+   "retrievals": [],
+   "match_quality": null,
+   "tools": [
+    {
+     "name": "apply_remediation",
+     "result": {
+      "action": "scale_out_workers",
+      "idempotency_key": "0e5067489c87414fa53f91606e4e7ead:scale_out_workers",
+      "applied": true,
+      "verified": true,
+      "observation": "queue depth falls for ten minutes in a row and delivery delay is under two minutes.",
+      "resumed_with_same_key": true
+     }
+    }
+   ],
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0
+   },
+   "latency_ms": {
+    "context": 0,
+    "llm": 0,
+    "total": 2088
+   },
+   "memory_writes": [
+    {
+     "id": "f9c2db1d-a615-4b07-9c89-32dddb24c5b2",
+     "event": "ADD",
+     "text": "[INC-214] notifications: root cause queue_backlog. scale_out_workers was approved and verified. Scaling out queue workers up to 2x is pre-approved and effective for clearing backlogs without triggering upstream rate limits."
+    }
+   ],
+   "resumed": true,
+   "lesson": "[INC-214] notifications: root cause queue_backlog. scale_out_workers was approved and verified. Scaling out queue workers up to 2x is pre-approved and effective for clearing backlogs without triggering upstream rate limits.",
+   "reasoning": "Applied scale_out_workers; the fix was verified.",
+   "plan": [
+    "act on the verdict",
+    "record the lesson"
+   ],
+   "input": "Reviewer verdict: approve for scale_out_workers",
+   "message_id": "12139d6b5487a2490a42f8d4acf94cad",
+   "at": "2026-12-14 18:16:27.761000+00:00",
+   "promoted": false
+  }
+ ],
+ "pending_intent": null,
+ "explanation": [
+  {
+   "title": "What happened",
+   "who": "Alert",
+   "text": "At 2026-12-22 11:30:00 UTC an alert arrived for notifications: notifications queue depth 61,000 and rising during the holiday campaign send. Order confirmation emails are 19 minutes late."
+  },
+  {
+   "title": "Triage: SEV2 \u2014 queue backlog",
+   "who": "Triage agent",
+   "text": "The Triage agent checked the service's metrics and recent deploys. It asked Meko what the team already knew and got 7 items back; it relied on 4 of them, the strongest being a shared memory written by the on-call team's past-incident notes. It rated the incident SEV2 (A customer-facing path is degraded but still works for most customers.) and named the likely cause: queue backlog. In its words: The notifications queue depth is rising and order confirmation emails are delayed by 19 minutes. The workers are healthy and running at 98% CPU with no errors, which matches the pattern for a queue backlog during a campaign send. Scaling out the workers to 2x is the recommended action to clear the backlog.",
+   "step": "triage"
+  },
+  {
+   "title": "Fix proposed: scale out workers",
+   "who": "Fixer agent",
+   "text": "The Fixer agent read the diagnosis from the trace. It asked Meko what the team already knew and got 11 items back; it relied on 5 of them, the strongest being the knowledge base (Runbook: Notification queue backlog (notifications) > Fix). It proposed one action from the approved catalogue: scale_out_workers (Add worker instances (up to 2x without approval).) In its words: The notifications queue is experiencing a severe backlog during a holiday campaign, causing order confirmation emails to be delayed. The workers are healthy but running at 98% CPU, indicating they are resource-constrained. According to the runbook and past incident history, scaling out the worker instances up to 2x is the pre-approved remediation to clear the backlog safely without hitting upstream rate limits.",
+   "step": "fixer"
+  },
+  {
+   "title": "Review: approved",
+   "who": "Reviewer agent",
+   "text": "The Reviewer agent checked the change calendar. It asked Meko what the team already knew and got 10 items back; it relied on 5 of them, the strongest being the knowledge base (Runbook: Notification queue backlog (notifications) > Fix). It decided to approve the action, citing POL-4. In its words: The notifications service is experiencing a queue backlog during a holiday campaign, causing delayed emails. The proposed action is to scale out the worker instances. According to policy POL-4 and the service runbook, scaling out workers up to 2x is pre-approved to safely clear backlogs without triggering upstream rate limits.",
+   "step": "reviewer"
+  },
+  {
+   "title": "Outcome",
+   "who": "Outcome",
+   "text": "Applied scale_out_workers; the fix was verified. The lesson was saved to shared memory so every agent starts the next incident knowing it. (This step ran after the workflow was resumed from its trace.)",
+   "step": "outcome"
+  }
+ ],
+ "last_write_at": "2026-12-14 18:16:27.761000+00:00",
+ "report_hash": "05f4f99d08db651186df4a46a6726b9c51d33c7350371511903b5f2076b9e0eb",
+ "started_at": "2026-12-14 17:08:29.362000+00:00"
+}

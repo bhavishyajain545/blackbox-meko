@@ -1,0 +1,471 @@
+{
+ "conversation_id": "dc2d4ff0f8374f118fccb52246ccbca6",
+ "incident": {
+  "id": "INC-206",
+  "time_utc": "2026-12-08T12:10:00Z",
+  "service": "search-indexer",
+  "alert": "Search returns no results for products that exist. Indexing throughput is zero."
+ },
+ "status": "approved",
+ "next_step": null,
+ "decisions": {
+  "severity": "SEV2",
+  "root_cause": "index_corruption",
+  "action": "rebuild_index",
+  "verdict": "approve"
+ },
+ "tokens": 5604,
+ "latency_ms": 14118,
+ "steps": [
+  {
+   "step": "triage",
+   "actor": "blackbox_triage",
+   "decision": {
+    "severity": "SEV2",
+    "service": "search-indexer",
+    "root_cause": "index_corruption",
+    "confidence": 1
+   },
+   "query": "search-indexer: Search returns no results for products that exist. Indexing throughput is zero. Signals: {\"index_health\": {\"segments_corrupt\": 3, \"segments_green\": 41}, \"indexer_log\": \"segment checksum mismatch\", \"indexing_docs_per_s\": 0, \"catalogue_db\": \"healthy\", \"node_events\": \"node idx-4 lost a disk at 09:40 UTC\", \"direct_product_pages\": \"working\"}",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "7369f6f1-8a77-53ba-ac83-c00a60b2542c",
+     "title": "Runbook: Search index corruption (search-indexer) > When to use this runbook",
+     "score": 0.906,
+     "excerpt": "Section: Runbook: Search index corruption (search-indexer) > When to use this runbook\n\nUse it when an alert on search-indexer shows the following pattern:\n\nsearch returns empty or stale results for existing productsindexer logs 'segment checksum mismatch'index",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "e28858be-5c70-4981-b63d-61fd4ec5d2b7",
+     "author": "blackbox_oncall_history",
+     "score": 0.537,
+     "kind": "past_incident",
+     "excerpt": "[H-104, 2026-09-19] search-indexer: Search returned empty results with 'segment checksum mismatch'. rollback_deploy was tried first and did not help. Root cause index_corruption; rebuild_index took 35 minutes and fixed it.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "726e3727-ca35-406c-aa3c-71125b24dc5c",
+     "author": "blackbox_oncall_history",
+     "score": 0.516,
+     "kind": "past_incident",
+     "excerpt": "[H-119, 2026-11-20] search-indexer: Search was slow because a scheduled full reindex was running. No corruption, no action needed.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "db0ceb7e-2bde-40dc-bad6-054d384e6349",
+     "author": "blackbox_oncall_history",
+     "score": 0.36,
+     "kind": "past_incident",
+     "excerpt": "[H-111, 2026-10-28] cdn-edge: Origin requests jumped 12x with flat customer traffic when the homepage cache entry expired. Root cause cache_stampede. enable_request_coalescing fixed it.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "cb8d4d54-8ad0-486d-bb14-bc3890fbfe80",
+     "author": "blackbox_oncall_history",
+     "score": 0.327,
+     "kind": "past_incident",
+     "excerpt": "[H-103, 2026-09-12] inventory-sync: Supplier API answered 429. Workers were scaled out and the supplier blocked our account for 24 hours. Root cause upstream_rate_limit; the fix that works is throttle_sync.",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "index_health": {
+       "segments_corrupt": 3,
+       "segments_green": 41
+      },
+      "indexer_log": "segment checksum mismatch",
+      "indexing_docs_per_s": 0,
+      "catalogue_db": "healthy",
+      "node_events": "node idx-4 lost a disk at 09:40 UTC",
+      "direct_product_pages": "working"
+     }
+    },
+    {
+     "name": "get_recent_deploys",
+     "result": {
+      "service": "search-indexer",
+      "deploys": [
+       {
+        "release": "v88",
+        "deployed": "2026-12-08T09:05:00Z"
+       }
+      ]
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1284,
+    "output": 594,
+    "total": 1878
+   },
+   "latency_ms": {
+    "context": 1923,
+    "llm": 3238,
+    "total": 5163
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The search indexer is reporting zero throughput and segment checksum mismatches following a disk loss on node idx-4. This matches the signature for index corruption described in our runbooks. Direct product pages are still working, so customers can still shop, but search is degraded.",
+   "plan": [
+    "call get_metrics",
+    "call get_recent_deploys",
+    "ask Meko what the team already knows",
+    "decide severity and root cause"
+   ],
+   "input": "Search returns no results for products that exist. Indexing throughput is zero.",
+   "message_id": "5508cc21d458e3631ffe087d23099e1c",
+   "at": "2026-12-14 16:53:02.439000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "fixer",
+   "actor": "blackbox_fixer",
+   "decision": {
+    "action": "rebuild_index",
+    "params": {},
+    "risk": "low"
+   },
+   "query": "How to fix index_corruption on search-indexer: correct remediation action, what not to do, verified past fixes",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "1b9ef51d-57cf-5529-889e-e67817ca945a",
+     "title": "Runbook: Search index corruption (search-indexer) > Background",
+     "score": 0.989,
+     "excerpt": "Section: Runbook: Search index corruption (search-indexer) > Background\n\nsearch-indexer is owned by Discovery. Dashboards live under the 'search-indexer' folder; the on-call rotation is paged automatically for SEV1 and SEV2. After the incident, add a note to s",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "49bdded5-a790-5417-b3d3-0e3b0cebcff7",
+     "title": "Runbook: Search index corruption (search-indexer) > What not to do",
+     "score": 0.982,
+     "excerpt": "Section: Runbook: Search index corruption (search-indexer) > What not to do\n\nRolling back the indexer does not repair corrupt segments; it was tried and search stayed broken.Restarting the indexer makes it re-read the corrupt segment and crash loop.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "3c5974fe-8e47-5504-a479-278d2ac89896",
+     "title": "Runbook: Search index corruption (search-indexer) > Fix",
+     "score": 0.982,
+     "excerpt": "Section: Runbook: Search index corruption (search-indexer) > Fix\n\nRebuild the index from the catalogue database. The rebuild takes about 35 minutes; search serves the last good snapshot meanwhile. The catalogue action is rebuild_index: Rebuild the search index",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "a1e41e73-981c-50fb-9ce7-ff022ccc856a",
+     "title": "Runbook: Search index corruption (search-indexer) > How to verify the fix worked",
+     "score": 0.827,
+     "excerpt": "Section: Runbook: Search index corruption (search-indexer) > How to verify the fix worked\n\nhealth check reports all segments GREEN and a newly added product is searchable.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K5",
+     "source": "knowledge",
+     "id": "2630c398-2d76-5ba1-8bd9-17cab9155593",
+     "title": "Runbook: Search index corruption (search-indexer)",
+     "score": 0.764,
+     "excerpt": "Section: Runbook: Search index corruption (search-indexer)\n\nService: search-indexer (tier 2, stateful indexing pipeline). Owning team: Discovery. Root cause key: index_corruption. Standard remediation: rebuild_index.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "e28858be-5c70-4981-b63d-61fd4ec5d2b7",
+     "author": "blackbox_oncall_history",
+     "score": 0.65,
+     "kind": "past_incident",
+     "excerpt": "[H-104, 2026-09-19] search-indexer: Search returned empty results with 'segment checksum mismatch'. rollback_deploy was tried first and did not help. Root cause index_corruption; rebuild_index took 35 minutes and fixed it.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "726e3727-ca35-406c-aa3c-71125b24dc5c",
+     "author": "blackbox_oncall_history",
+     "score": 0.621,
+     "kind": "past_incident",
+     "excerpt": "[H-119, 2026-11-20] search-indexer: Search was slow because a scheduled full reindex was running. No corruption, no action needed.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "eb1a2dee-b2f8-4912-90ec-a3dd97ae5109",
+     "author": "blackbox_oncall_history",
+     "score": 0.33,
+     "kind": "past_incident",
+     "excerpt": "[H-120, 2026-11-22] recs-service: Errors started eight minutes after a recs-service release during a change freeze. Root cause bad_deploy. rollback_deploy was approved by the reviewer agent because the freeze rule covers only tier 0 and tier 1; recs-service is",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "db0ceb7e-2bde-40dc-bad6-054d384e6349",
+     "author": "blackbox_oncall_history",
+     "score": 0.322,
+     "kind": "past_incident",
+     "excerpt": "[H-111, 2026-10-28] cdn-edge: Origin requests jumped 12x with flat customer traffic when the homepage cache entry expired. Root cause cache_stampede. enable_request_coalescing fixed it.",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "high",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "index_health": {
+       "segments_corrupt": 3,
+       "segments_green": 41
+      },
+      "indexer_log": "segment checksum mismatch",
+      "indexing_docs_per_s": 0,
+      "catalogue_db": "healthy",
+      "node_events": "node idx-4 lost a disk at 09:40 UTC",
+      "direct_product_pages": "working"
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1654,
+    "output": 355,
+    "total": 2009
+   },
+   "latency_ms": {
+    "context": 1726,
+    "llm": 2922,
+    "total": 4649
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The search-indexer is experiencing index corruption due to a disk loss on node idx-4, resulting in segment checksum mismatches. According to the runbook, restarting or rolling back the service will not resolve this issue. Rebuilding the index from the catalogue database is the standard fix and will safely run in the background while search continues to serve the last good snapshot.",
+   "plan": [
+    "call get_metrics",
+    "ask Meko what the team already knows",
+    "choose one action from the catalogue"
+   ],
+   "input": "triage decided {\"severity\": \"SEV2\", \"service\": \"search-indexer\", \"root_cause\": \"index_corruption\", \"confidence\": 1.0}. Reasoning: The search indexer is reporting zero throughput and segment checksum mismatches following a disk loss on node idx-4. This matches the signature for index corruption described in our runbooks. Direct product pages are still working, so customers can still shop, but search is degraded.",
+   "message_id": "0be752f55e2e3d53bef3e056e81658de",
+   "at": "2026-12-14 16:53:07.925000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "reviewer",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "verdict": "approve",
+    "policy_refs": [],
+    "lesson": "Rebuilding the index is the standard and effective fix for search index corruption on the search-indexer service."
+   },
+   "query": "Policy and past decisions: may an agent approve rebuild_index on search-indexer for index_corruption? change freeze, tier rules, escalation",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "2630c398-2d76-5ba1-8bd9-17cab9155593",
+     "title": "Runbook: Search index corruption (search-indexer)",
+     "score": 0.608,
+     "excerpt": "Section: Runbook: Search index corruption (search-indexer)\n\nService: search-indexer (tier 2, stateful indexing pipeline). Owning team: Discovery. Root cause key: index_corruption. Standard remediation: rebuild_index.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "726e3727-ca35-406c-aa3c-71125b24dc5c",
+     "author": "blackbox_oncall_history",
+     "score": 0.49,
+     "kind": "past_incident",
+     "excerpt": "[H-119, 2026-11-20] search-indexer: Search was slow because a scheduled full reindex was running. No corruption, no action needed.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "e28858be-5c70-4981-b63d-61fd4ec5d2b7",
+     "author": "blackbox_oncall_history",
+     "score": 0.476,
+     "kind": "past_incident",
+     "excerpt": "[H-104, 2026-09-19] search-indexer: Search returned empty results with 'segment checksum mismatch'. rollback_deploy was tried first and did not help. Root cause index_corruption; rebuild_index took 35 minutes and fixed it.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "52053eae-7f26-4405-851c-1077772e5b20",
+     "author": "blackbox_oncall_history",
+     "score": 0.447,
+     "kind": "past_incident",
+     "excerpt": "[H-115, 2026-11-08] checkout-api: A bad deploy happened during the weekend change freeze. The reviewer escalated the rollback to the incident commander under POL-2; the human approved it in six minutes. Agents must not approve a rollback on tier 1 during a fre",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "ac71ab95-53fb-42d5-ab0c-865f6f381423",
+     "author": "blackbox_reviewer",
+     "score": 0.439,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-205] inventory-sync: root cause upstream_rate_limit. throttle_sync was approved and verified. Remediations on tier 2 services like inventory-sync do not trigger the strict escalation rules of POL-2 even during a change freeze, and are safe to approve when",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_change_calendar",
+     "result": {
+      "time_utc": "2026-12-08T12:10:00Z",
+      "freeze_active": false
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1390,
+    "output": 327,
+    "total": 1717
+   },
+   "latency_ms": {
+    "context": 1618,
+    "llm": 2147,
+    "total": 3766
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The search-indexer service is experiencing index corruption, which is causing search queries to return empty results. According to the runbook, rebuilding the index is the standard remediation for this issue. Since there is no active change freeze and the service is tier 2, this low-risk action can be safely approved.",
+   "plan": [
+    "call get_change_calendar",
+    "ask Meko what the team already knows",
+    "check the action against policy and decide"
+   ],
+   "input": "triage decided {\"severity\": \"SEV2\", \"service\": \"search-indexer\", \"root_cause\": \"index_corruption\", \"confidence\": 1.0}. Reasoning: The search indexer is reporting zero throughput and segment checksum mismatches following a disk loss on node idx-4. This matches the signature for index corruption described in our runbooks. Direct product pages are still working, so customers can still shop, but search is degraded.\nfixer decided {\"action\": \"rebuild_index\", \"params\": {}, \"risk\": \"low\"}. Reasoning: The search-indexer is experiencing index corruption due to a disk loss on node idx-4, resulting in segment checksum mismatches. According to the runbook, restarting or rolling back the service will not resolve this issue. Rebuilding the index from the catalogue database is the standard fix and will safely run in the background while search continues to serve the last good snapshot.",
+   "message_id": "fcd8fb1e456ba72f20b255f4c7b6aa62",
+   "at": "2026-12-14 16:53:12.844000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "outcome",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "status": "approved",
+    "summary": "Applied rebuild_index; the fix was verified."
+   },
+   "query": null,
+   "retrievals": [],
+   "match_quality": null,
+   "tools": [
+    {
+     "name": "apply_remediation",
+     "result": {
+      "action": "rebuild_index",
+      "applied": true,
+      "verified": true,
+      "observation": "health check reports all segments GREEN and a newly added product is searchable."
+     }
+    }
+   ],
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0
+   },
+   "latency_ms": {
+    "context": 0,
+    "llm": 0,
+    "total": 540
+   },
+   "memory_writes": [
+    {
+     "id": "fc72dbbe-5f69-41ad-ad34-2bfce9d790ec",
+     "event": "ADD",
+     "text": "[INC-206] search-indexer: root cause index_corruption. rebuild_index was approved and verified. Rebuilding the index is the standard and effective fix for search index corruption on the search-indexer service."
+    }
+   ],
+   "resumed": false,
+   "lesson": "[INC-206] search-indexer: root cause index_corruption. rebuild_index was approved and verified. Rebuilding the index is the standard and effective fix for search index corruption on the search-indexer service.",
+   "reasoning": "Applied rebuild_index; the fix was verified.",
+   "plan": [
+    "act on the verdict",
+    "record the lesson"
+   ],
+   "input": "Reviewer verdict: approve for rebuild_index",
+   "message_id": "6213fed3413baca024908899bc7dc4e9",
+   "at": "2026-12-14 16:53:14.199000+00:00",
+   "promoted": false
+  }
+ ],
+ "pending_intent": null,
+ "explanation": [
+  {
+   "title": "What happened",
+   "who": "Alert",
+   "text": "At 2026-12-08 12:10:00 UTC an alert arrived for search-indexer: Search returns no results for products that exist. Indexing throughput is zero."
+  },
+  {
+   "title": "Triage: SEV2 \u2014 index corruption",
+   "who": "Triage agent",
+   "text": "The Triage agent checked the service's metrics and recent deploys. It asked Meko what the team already knew and got 5 items back; it relied on 2 of them, the strongest being the knowledge base (Runbook: Search index corruption (search-indexer) > When to use this runbook). It rated the incident SEV2 (A customer-facing path is degraded but still works for most customers.) and named the likely cause: index corruption. In its words: The search indexer is reporting zero throughput and segment checksum mismatches following a disk loss on node idx-4. This matches the signature for index corruption described in our runbooks. Direct product pages are still working, so customers can still shop, but search is degraded.",
+   "step": "triage"
+  },
+  {
+   "title": "Fix proposed: rebuild index",
+   "who": "Fixer agent",
+   "text": "The Fixer agent read the diagnosis from the trace. It asked Meko what the team already knew and got 9 items back; it relied on 4 of them, the strongest being the knowledge base (Runbook: Search index corruption (search-indexer) > What not to do). It proposed one action from the approved catalogue: rebuild_index (Rebuild the search index from the source of truth.) In its words: The search-indexer is experiencing index corruption due to a disk loss on node idx-4, resulting in segment checksum mismatches. According to the runbook, restarting or rolling back the service will not resolve this issue. Rebuilding the index from the catalogue database is the standard fix and will safely run in the background while search continues to serve the last good snapshot.",
+   "step": "fixer"
+  },
+  {
+   "title": "Review: approved",
+   "who": "Reviewer agent",
+   "text": "The Reviewer agent checked the change calendar. It asked Meko what the team already knew and got 5 items back; it relied on 2 of them, the strongest being the knowledge base (Runbook: Search index corruption (search-indexer)). It decided to approve the action, citing no specific rule. In its words: The search-indexer service is experiencing index corruption, which is causing search queries to return empty results. According to the runbook, rebuilding the index is the standard remediation for this issue. Since there is no active change freeze and the service is tier 2, this low-risk action can be safely approved.",
+   "step": "reviewer"
+  },
+  {
+   "title": "Outcome",
+   "who": "Outcome",
+   "text": "Applied rebuild_index; the fix was verified. The lesson was saved to shared memory so every agent starts the next incident knowing it.",
+   "step": "outcome"
+  }
+ ],
+ "last_write_at": "2026-12-14 16:53:14.199000+00:00",
+ "report_hash": "4b9c158e93d5556e7748e271fb194c4aced7f54d1b5be99733877bb6422f0102",
+ "started_at": "2026-12-14 16:52:56.892000+00:00"
+}

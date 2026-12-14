@@ -10,6 +10,7 @@ Meko and model calls. Output: demo/out/blackbox-demo.mp4
 
 import asyncio
 import json
+import os
 import subprocess
 import sys
 import time
@@ -72,6 +73,7 @@ def record():
         browser = p.chromium.launch()
         context = browser.new_context(viewport=SIZE, record_video_dir=str(RAW), record_video_size=SIZE)
         page = context.new_page()
+        opened = time.time()  # the page's video starts here
         page.goto(URL)
         page.get_by_test_id("incident-row").first.wait_for(timeout=120_000)
         started = time.time()
@@ -95,7 +97,8 @@ def record():
         context.close()
         browser.close()
         path = Path(video.path())
-    TIMELINE.write_text(json.dumps({"video": str(path), "offset": 0, "scenes": timeline}, indent=2))
+    # offset: seconds of video before the first scene (the page loading the list from Meko)
+    TIMELINE.write_text(json.dumps({"video": str(path), "offset": round(started - opened, 2), "scenes": timeline}, indent=2))
     print(f"recorded {path.name}, {duration(path):.1f}s")
 
 
@@ -105,8 +108,11 @@ def build():
     target = OUT / "blackbox-demo.mp4"
     scenes = data["scenes"]
     raw_length = duration(data["video"])
-    # the recording starts when the page opens; the scenes start once the list has loaded
-    lead = max(0.0, raw_length - (scenes[-1]["start"] + scenes[-1]["narration"] + GAP + 1.2) - 0.3)
+    # The recording starts when the page opens; the scenes start once the list has loaded. That lead is
+    # measured while recording. (Working it out from the video's length instead put the picture about ten
+    # seconds ahead of the narration once: closing the browser on a busy machine added seconds at the end.)
+    lead = data.get("offset") or max(0.0, raw_length - (scenes[-1]["start"] + scenes[-1]["narration"] + GAP + 1.2) - 0.3)
+    print(f"lead before the first scene: {lead:.2f} s")
 
     segments = []  # idle footage after a scene's narration, sped up
     for scene, following in zip(scenes, scenes[1:]):
@@ -140,7 +146,8 @@ def build():
         cmd += ["-i", str(AUDIO / f"{scene['id']}.mp3")]
         filters.append(f"[{i}:a]adelay={int(shifted(scene['start']) * 1000) + 350}:all=1[a{i}]")
         labels.append(f"[a{i}]")
-    filters.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0[aout]")
+    # mix the narration clips, then bring the whole track to a standard loudness (-16 LUFS)
+    filters.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[aout]")
     cmd += ["-filter_complex", ";".join(filters), "-map", "[vout]", "-map", "[aout]",
             "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-pix_fmt", "yuv420p", "-r", "30",
             "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(target)]
@@ -153,9 +160,27 @@ def build():
         print("WARNING: 5 minutes or longer; the limit is under 5 minutes.")
 
 
+def upload_copy(limit_mb: float = 9.3):
+    """A smaller copy of the built video, for upload tools that cap file size at 10 MB.
+    Same picture size and narration; two-pass encoding to a bitrate that fits the limit."""
+    source = OUT / "blackbox-demo.mp4"
+    target = OUT / "blackbox-demo-upload.mp4"
+    length = duration(source)
+    audio_kbps = 72
+    video_kbps = int(limit_mb * 8000 / length - audio_kbps)
+    log = str(OUT / "x264-2pass")
+    common = ["ffmpeg", "-y", "-i", str(source), "-c:v", "libx264", "-preset", "slow", "-b:v", f"{video_kbps}k", "-pix_fmt", "yuv420p", "-r", "30",
+              "-passlogfile", log]
+    run(common + ["-pass", "1", "-an", "-f", "null", os.devnull])
+    run(common + ["-pass", "2", "-c:a", "aac", "-b:a", f"{audio_kbps}k", "-ac", "1", "-movflags", "+faststart", str(target)])
+    for leftover in OUT.glob("x264-2pass*"):
+        leftover.unlink()
+    print(f"built {target} ({duration(target):.1f}s, {target.stat().st_size / 1e6:.2f} MB, video {video_kbps} kbps)")
+
+
 if __name__ == "__main__":
     step = sys.argv[1] if len(sys.argv) > 1 else "help"
-    steps = {"narrate": [narrate], "record": [record], "build": [build], "all": [narrate, record, build]}
+    steps = {"narrate": [narrate], "record": [record], "build": [build], "upload": [upload_copy], "all": [narrate, record, build, upload_copy]}
     if step not in steps:
         print(__doc__)
     for fn in steps.get(step, []):

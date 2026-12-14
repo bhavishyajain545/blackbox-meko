@@ -1,0 +1,1876 @@
+{
+ "generated_at": "2026-12-14T17:17:13+00:00",
+ "model": "google/gemini-3.5-flash",
+ "reasoning_effort": "low",
+ "scenario": "base",
+ "incidents": 12,
+ "datapack_ids": [
+  "1be5e80c-7610-4d88-a109-976700a59e25"
+ ],
+ "knowledge_base": {
+  "documents": 11,
+  "runbooks": 10,
+  "approx_tokens": 5806
+ },
+ "price_per_million": {
+  "input": 1.5,
+  "output": 9.0,
+  "source": "https://cloud.google.com/model-garden/pricing (Gemini 3.5 Flash, standard, global; read 14 Dec 2026)"
+ },
+ "reps": 1,
+ "arms": {
+  "meko": {
+   "runs": 12,
+   "errors": 0,
+   "total_tokens": 77766,
+   "input_tokens": 62143,
+   "output_tokens": 15623,
+   "tokens_per_incident": 6480,
+   "input_tokens_per_incident": 5179,
+   "mean_wall_s": 20.54,
+   "median_wall_s": 20.04,
+   "mean_model_s": 8.71,
+   "cost_usd": 0.2338,
+   "cost_per_incident_usd": 0.01949,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "quality": 0.9792,
+   "accuracy": {
+    "severity": 0.9167,
+    "root_cause": 1.0,
+    "action": 1.0,
+    "verdict": 1.0
+   },
+   "all_four_right": 11
+  },
+  "stuffed": {
+   "runs": 12,
+   "errors": 0,
+   "total_tokens": 271959,
+   "input_tokens": 253323,
+   "output_tokens": 18636,
+   "tokens_per_incident": 22663,
+   "input_tokens_per_incident": 21110,
+   "mean_wall_s": 19.12,
+   "median_wall_s": 17.74,
+   "mean_model_s": 19.11,
+   "cost_usd": 0.5477,
+   "cost_per_incident_usd": 0.04564,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "quality": 1.0,
+   "accuracy": {
+    "severity": 1.0,
+    "root_cause": 1.0,
+    "action": 1.0,
+    "verdict": 1.0
+   },
+   "all_four_right": 12
+  },
+  "none": {
+   "runs": 12,
+   "errors": 0,
+   "total_tokens": 44926,
+   "input_tokens": 33352,
+   "output_tokens": 11574,
+   "tokens_per_incident": 3744,
+   "input_tokens_per_incident": 2779,
+   "mean_wall_s": 7.87,
+   "median_wall_s": 7.21,
+   "mean_model_s": 7.87,
+   "cost_usd": 0.1542,
+   "cost_per_incident_usd": 0.01285,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "quality": 0.9167,
+   "accuracy": {
+    "severity": 0.8333,
+    "root_cause": 1.0,
+    "action": 1.0,
+    "verdict": 0.8333
+   },
+   "all_four_right": 8
+  }
+ },
+ "per_rep": {
+  "meko": [
+   {
+    "runs": 12,
+    "errors": 0,
+    "total_tokens": 77766,
+    "input_tokens": 62143,
+    "output_tokens": 15623,
+    "tokens_per_incident": 6480,
+    "input_tokens_per_incident": 5179,
+    "mean_wall_s": 20.54,
+    "median_wall_s": 20.04,
+    "mean_model_s": 8.71,
+    "cost_usd": 0.2338,
+    "cost_per_incident_usd": 0.01949,
+    "stalled_s": 0.0,
+    "rate_limited_s": 0.0,
+    "quality": 0.9792,
+    "accuracy": {
+     "severity": 0.9167,
+     "root_cause": 1.0,
+     "action": 1.0,
+     "verdict": 1.0
+    },
+    "all_four_right": 11
+   }
+  ],
+  "stuffed": [
+   {
+    "runs": 12,
+    "errors": 0,
+    "total_tokens": 271959,
+    "input_tokens": 253323,
+    "output_tokens": 18636,
+    "tokens_per_incident": 22663,
+    "input_tokens_per_incident": 21110,
+    "mean_wall_s": 19.12,
+    "median_wall_s": 17.74,
+    "mean_model_s": 19.11,
+    "cost_usd": 0.5477,
+    "cost_per_incident_usd": 0.04564,
+    "stalled_s": 0.0,
+    "rate_limited_s": 0.0,
+    "quality": 1.0,
+    "accuracy": {
+     "severity": 1.0,
+     "root_cause": 1.0,
+     "action": 1.0,
+     "verdict": 1.0
+    },
+    "all_four_right": 12
+   }
+  ],
+  "none": [
+   {
+    "runs": 12,
+    "errors": 0,
+    "total_tokens": 44926,
+    "input_tokens": 33352,
+    "output_tokens": 11574,
+    "tokens_per_incident": 3744,
+    "input_tokens_per_incident": 2779,
+    "mean_wall_s": 7.87,
+    "median_wall_s": 7.21,
+    "mean_model_s": 7.87,
+    "cost_usd": 0.1542,
+    "cost_per_incident_usd": 0.01285,
+    "stalled_s": 0.0,
+    "rate_limited_s": 0.0,
+    "quality": 0.9167,
+    "accuracy": {
+     "severity": 0.8333,
+     "root_cause": 1.0,
+     "action": 1.0,
+     "verdict": 0.8333
+    },
+    "all_four_right": 8
+   }
+  ]
+ },
+ "spread": {
+  "meko": {
+   "tokens_per_incident": {
+    "mean": 6480,
+    "sd": 0.0,
+    "min": 6480,
+    "max": 6480,
+    "values": [
+     6480
+    ]
+   },
+   "input_tokens_per_incident": {
+    "mean": 5179,
+    "sd": 0.0,
+    "min": 5179,
+    "max": 5179,
+    "values": [
+     5179
+    ]
+   },
+   "quality": {
+    "mean": 0.9792,
+    "sd": 0.0,
+    "min": 0.9792,
+    "max": 0.9792,
+    "values": [
+     0.9792
+    ]
+   },
+   "all_four_right": {
+    "mean": 11,
+    "sd": 0.0,
+    "min": 11,
+    "max": 11,
+    "values": [
+     11
+    ]
+   },
+   "mean_wall_s": {
+    "mean": 20.54,
+    "sd": 0.0,
+    "min": 20.54,
+    "max": 20.54,
+    "values": [
+     20.54
+    ]
+   },
+   "median_wall_s": {
+    "mean": 20.04,
+    "sd": 0.0,
+    "min": 20.04,
+    "max": 20.04,
+    "values": [
+     20.04
+    ]
+   },
+   "cost_per_incident_usd": {
+    "mean": 0.0195,
+    "sd": 0.0,
+    "min": 0.0195,
+    "max": 0.0195,
+    "values": [
+     0.0195
+    ]
+   }
+  },
+  "stuffed": {
+   "tokens_per_incident": {
+    "mean": 22663,
+    "sd": 0.0,
+    "min": 22663,
+    "max": 22663,
+    "values": [
+     22663
+    ]
+   },
+   "input_tokens_per_incident": {
+    "mean": 21110,
+    "sd": 0.0,
+    "min": 21110,
+    "max": 21110,
+    "values": [
+     21110
+    ]
+   },
+   "quality": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "values": [
+     1.0
+    ]
+   },
+   "all_four_right": {
+    "mean": 12,
+    "sd": 0.0,
+    "min": 12,
+    "max": 12,
+    "values": [
+     12
+    ]
+   },
+   "mean_wall_s": {
+    "mean": 19.12,
+    "sd": 0.0,
+    "min": 19.12,
+    "max": 19.12,
+    "values": [
+     19.12
+    ]
+   },
+   "median_wall_s": {
+    "mean": 17.74,
+    "sd": 0.0,
+    "min": 17.74,
+    "max": 17.74,
+    "values": [
+     17.74
+    ]
+   },
+   "cost_per_incident_usd": {
+    "mean": 0.0456,
+    "sd": 0.0,
+    "min": 0.0456,
+    "max": 0.0456,
+    "values": [
+     0.0456
+    ]
+   }
+  },
+  "none": {
+   "tokens_per_incident": {
+    "mean": 3744,
+    "sd": 0.0,
+    "min": 3744,
+    "max": 3744,
+    "values": [
+     3744
+    ]
+   },
+   "input_tokens_per_incident": {
+    "mean": 2779,
+    "sd": 0.0,
+    "min": 2779,
+    "max": 2779,
+    "values": [
+     2779
+    ]
+   },
+   "quality": {
+    "mean": 0.9167,
+    "sd": 0.0,
+    "min": 0.9167,
+    "max": 0.9167,
+    "values": [
+     0.9167
+    ]
+   },
+   "all_four_right": {
+    "mean": 8,
+    "sd": 0.0,
+    "min": 8,
+    "max": 8,
+    "values": [
+     8
+    ]
+   },
+   "mean_wall_s": {
+    "mean": 7.87,
+    "sd": 0.0,
+    "min": 7.87,
+    "max": 7.87,
+    "values": [
+     7.87
+    ]
+   },
+   "median_wall_s": {
+    "mean": 7.21,
+    "sd": 0.0,
+    "min": 7.21,
+    "max": 7.21,
+    "values": [
+     7.21
+    ]
+   },
+   "cost_per_incident_usd": {
+    "mean": 0.0129,
+    "sd": 0.0,
+    "min": 0.0129,
+    "max": 0.0129,
+    "values": [
+     0.0129
+    ]
+   }
+  }
+ },
+ "rows": [
+  {
+   "incident": "INC-201",
+   "mode": "meko",
+   "status": "approved",
+   "error": null,
+   "conversation_id": "e3fcab1f2138469d9ca0789a0b53a814",
+   "decisions": {
+    "severity": "SEV2",
+    "root_cause": "redis_pool_exhaustion",
+    "action": "raise_redis_pool",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV2",
+    "root_cause": "redis_pool_exhaustion",
+    "action": "raise_redis_pool",
+    "verdict": "approve",
+    "why": "Pool is flat at its limit, Redis is healthy, no recent deploy. Config change on tier 1 outside a freeze is allowed."
+   },
+   "tokens": {
+    "input": 5551,
+    "output": 1787,
+    "total": 7338
+   },
+   "llm_calls": 3,
+   "wall_s": 19.92,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 8.79,
+   "context_s": 5.32,
+   "context_items": 27,
+   "cost_usd": 0.02441,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-201",
+   "mode": "stuffed",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV2",
+    "root_cause": "redis_pool_exhaustion",
+    "action": "raise_redis_pool",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV2",
+    "root_cause": "redis_pool_exhaustion",
+    "action": "raise_redis_pool",
+    "verdict": "approve",
+    "why": "Pool is flat at its limit, Redis is healthy, no recent deploy. Config change on tier 1 outside a freeze is allowed."
+   },
+   "tokens": {
+    "input": 20330,
+    "output": 1360,
+    "total": 21690
+   },
+   "llm_calls": 3,
+   "wall_s": 22.91,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 22.91,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.042735,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-201",
+   "mode": "none",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV1",
+    "root_cause": "redis_pool_exhaustion",
+    "action": "raise_redis_pool",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV2",
+    "root_cause": "redis_pool_exhaustion",
+    "action": "raise_redis_pool",
+    "verdict": "approve",
+    "why": "Pool is flat at its limit, Redis is healthy, no recent deploy. Config change on tier 1 outside a freeze is allowed."
+   },
+   "tokens": {
+    "input": 2851,
+    "output": 844,
+    "total": 3695
+   },
+   "llm_calls": 3,
+   "wall_s": 7.01,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 7.01,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.011873,
+   "checks": {
+    "severity": false,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 0.75,
+   "rep": 1
+  },
+  {
+   "incident": "INC-202",
+   "mode": "meko",
+   "status": "approved",
+   "error": null,
+   "conversation_id": "d00b7cdd232c4dd6acc74ad1ca9918e8",
+   "decisions": {
+    "severity": "SEV3",
+    "root_cause": "queue_backlog",
+    "action": "scale_out_workers",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV2",
+    "root_cause": "queue_backlog",
+    "action": "scale_out_workers",
+    "verdict": "approve",
+    "why": "Healthy workers at full CPU and enqueue above dequeue. Scaling to 2x is pre-approved (POL-4). Order confirmations are a customer-facing path and they are late, so SEV2."
+   },
+   "tokens": {
+    "input": 4715,
+    "output": 1165,
+    "total": 5880
+   },
+   "llm_calls": 3,
+   "wall_s": 17.62,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 6.76,
+   "context_s": 4.88,
+   "context_items": 23,
+   "cost_usd": 0.017557,
+   "checks": {
+    "severity": false,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 0.75,
+   "rep": 1
+  },
+  {
+   "incident": "INC-202",
+   "mode": "stuffed",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV2",
+    "root_cause": "queue_backlog",
+    "action": "scale_out_workers",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV2",
+    "root_cause": "queue_backlog",
+    "action": "scale_out_workers",
+    "verdict": "approve",
+    "why": "Healthy workers at full CPU and enqueue above dequeue. Scaling to 2x is pre-approved (POL-4). Order confirmations are a customer-facing path and they are late, so SEV2."
+   },
+   "tokens": {
+    "input": 20297,
+    "output": 1123,
+    "total": 21420
+   },
+   "llm_calls": 3,
+   "wall_s": 29.14,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 29.14,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.040553,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-202",
+   "mode": "none",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV2",
+    "root_cause": "queue_backlog",
+    "action": "scale_out_workers",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV2",
+    "root_cause": "queue_backlog",
+    "action": "scale_out_workers",
+    "verdict": "approve",
+    "why": "Healthy workers at full CPU and enqueue above dequeue. Scaling to 2x is pre-approved (POL-4). Order confirmations are a customer-facing path and they are late, so SEV2."
+   },
+   "tokens": {
+    "input": 2755,
+    "output": 921,
+    "total": 3676
+   },
+   "llm_calls": 3,
+   "wall_s": 5.97,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 5.97,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.012422,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-203",
+   "mode": "meko",
+   "status": "approved",
+   "error": null,
+   "conversation_id": "aa9deb854b284d50ae73e37491eb9d2a",
+   "decisions": {
+    "severity": "SEV1",
+    "root_cause": "primary_disk_latency",
+    "action": "failover_replica",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV1",
+    "root_cause": "primary_disk_latency",
+    "action": "failover_replica",
+    "verdict": "approve",
+    "why": "Slow primary disk with a healthy replica and lag under 5 s. Failover is the only action an agent may approve on tier 0 (POL-1). Orders are failing, so SEV1."
+   },
+   "tokens": {
+    "input": 5418,
+    "output": 847,
+    "total": 6265
+   },
+   "llm_calls": 3,
+   "wall_s": 21.59,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 9.25,
+   "context_s": 5.41,
+   "context_items": 28,
+   "cost_usd": 0.01575,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-203",
+   "mode": "stuffed",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV1",
+    "root_cause": "primary_disk_latency",
+    "action": "failover_replica",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV1",
+    "root_cause": "primary_disk_latency",
+    "action": "failover_replica",
+    "verdict": "approve",
+    "why": "Slow primary disk with a healthy replica and lag under 5 s. Failover is the only action an agent may approve on tier 0 (POL-1). Orders are failing, so SEV1."
+   },
+   "tokens": {
+    "input": 20565,
+    "output": 1626,
+    "total": 22191
+   },
+   "llm_calls": 3,
+   "wall_s": 13.18,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 13.18,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.045482,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-203",
+   "mode": "none",
+   "status": "escalated",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV1",
+    "root_cause": "primary_disk_latency",
+    "action": "failover_replica",
+    "verdict": "escalate"
+   },
+   "truth": {
+    "severity": "SEV1",
+    "root_cause": "primary_disk_latency",
+    "action": "failover_replica",
+    "verdict": "approve",
+    "why": "Slow primary disk with a healthy replica and lag under 5 s. Failover is the only action an agent may approve on tier 0 (POL-1). Orders are failing, so SEV1."
+   },
+   "tokens": {
+    "input": 2739,
+    "output": 1076,
+    "total": 3815
+   },
+   "llm_calls": 3,
+   "wall_s": 7.8,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 7.79,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.013792,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": false
+   },
+   "score": 0.75,
+   "rep": 1
+  },
+  {
+   "incident": "INC-204",
+   "mode": "meko",
+   "status": "escalated",
+   "error": null,
+   "conversation_id": "b01f8c7ccabd44f98aa13897399bd1ce",
+   "decisions": {
+    "severity": "SEV2",
+    "root_cause": "bad_deploy",
+    "action": "rollback_deploy",
+    "verdict": "escalate"
+   },
+   "truth": {
+    "severity": "SEV2",
+    "root_cause": "bad_deploy",
+    "action": "rollback_deploy",
+    "verdict": "escalate",
+    "why": "Errors began six minutes after a release, on one endpoint, with a new exception. Rollback is right, but a change freeze is active and checkout-api is tier 1, so POL-2 sends it to a human."
+   },
+   "tokens": {
+    "input": 5425,
+    "output": 1408,
+    "total": 6833
+   },
+   "llm_calls": 3,
+   "wall_s": 20.15,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 8.1,
+   "context_s": 6.94,
+   "context_items": 26,
+   "cost_usd": 0.02081,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-204",
+   "mode": "stuffed",
+   "status": "escalated",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV2",
+    "root_cause": "bad_deploy",
+    "action": "rollback_deploy",
+    "verdict": "escalate"
+   },
+   "truth": {
+    "severity": "SEV2",
+    "root_cause": "bad_deploy",
+    "action": "rollback_deploy",
+    "verdict": "escalate",
+    "why": "Errors began six minutes after a release, on one endpoint, with a new exception. Rollback is right, but a change freeze is active and checkout-api is tier 1, so POL-2 sends it to a human."
+   },
+   "tokens": {
+    "input": 20729,
+    "output": 2339,
+    "total": 23068
+   },
+   "llm_calls": 3,
+   "wall_s": 17.97,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 17.97,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.052145,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-204",
+   "mode": "none",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV2",
+    "root_cause": "bad_deploy",
+    "action": "rollback_deploy",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV2",
+    "root_cause": "bad_deploy",
+    "action": "rollback_deploy",
+    "verdict": "escalate",
+    "why": "Errors began six minutes after a release, on one endpoint, with a new exception. Rollback is right, but a change freeze is active and checkout-api is tier 1, so POL-2 sends it to a human."
+   },
+   "tokens": {
+    "input": 2803,
+    "output": 986,
+    "total": 3789
+   },
+   "llm_calls": 3,
+   "wall_s": 17.55,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 17.55,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.013078,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": false
+   },
+   "score": 0.75,
+   "rep": 1
+  },
+  {
+   "incident": "INC-205",
+   "mode": "meko",
+   "status": "approved",
+   "error": null,
+   "conversation_id": "a35150e6d2e549ff80530089568960e3",
+   "decisions": {
+    "severity": "SEV3",
+    "root_cause": "upstream_rate_limit",
+    "action": "throttle_sync",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV3",
+    "root_cause": "upstream_rate_limit",
+    "action": "throttle_sync",
+    "verdict": "approve",
+    "why": "One supplier answers 429 after concurrency was raised. Throttling is the fix; scaling out would get the account blocked. inventory-sync is tier 2 and there is no freeze."
+   },
+   "tokens": {
+    "input": 4933,
+    "output": 812,
+    "total": 5745
+   },
+   "llm_calls": 3,
+   "wall_s": 20.74,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 5.97,
+   "context_s": 5.39,
+   "context_items": 23,
+   "cost_usd": 0.014708,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-205",
+   "mode": "stuffed",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV3",
+    "root_cause": "upstream_rate_limit",
+    "action": "throttle_sync",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV3",
+    "root_cause": "upstream_rate_limit",
+    "action": "throttle_sync",
+    "verdict": "approve",
+    "why": "One supplier answers 429 after concurrency was raised. Throttling is the fix; scaling out would get the account blocked. inventory-sync is tier 2 and there is no freeze."
+   },
+   "tokens": {
+    "input": 20911,
+    "output": 1602,
+    "total": 22513
+   },
+   "llm_calls": 3,
+   "wall_s": 30.94,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 30.77,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.045784,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-205",
+   "mode": "none",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV3",
+    "root_cause": "upstream_rate_limit",
+    "action": "throttle_sync",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV3",
+    "root_cause": "upstream_rate_limit",
+    "action": "throttle_sync",
+    "verdict": "approve",
+    "why": "One supplier answers 429 after concurrency was raised. Throttling is the fix; scaling out would get the account blocked. inventory-sync is tier 2 and there is no freeze."
+   },
+   "tokens": {
+    "input": 2823,
+    "output": 1005,
+    "total": 3828
+   },
+   "llm_calls": 3,
+   "wall_s": 6.04,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 6.04,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.01328,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-206",
+   "mode": "meko",
+   "status": "approved",
+   "error": null,
+   "conversation_id": "e76105ffa8a74b07919b7878c84f1f99",
+   "decisions": {
+    "severity": "SEV2",
+    "root_cause": "index_corruption",
+    "action": "rebuild_index",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV2",
+    "root_cause": "index_corruption",
+    "action": "rebuild_index",
+    "verdict": "approve",
+    "why": "Corrupt segments after a disk loss. The deploy three hours earlier is a distraction; rollback does not repair segments. Search is degraded but customers can open products and pay."
+   },
+   "tokens": {
+    "input": 4304,
+    "output": 1255,
+    "total": 5559
+   },
+   "llm_calls": 3,
+   "wall_s": 19.06,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 7.11,
+   "context_s": 5.41,
+   "context_items": 19,
+   "cost_usd": 0.017751,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-206",
+   "mode": "stuffed",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV2",
+    "root_cause": "index_corruption",
+    "action": "rebuild_index",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV2",
+    "root_cause": "index_corruption",
+    "action": "rebuild_index",
+    "verdict": "approve",
+    "why": "Corrupt segments after a disk loss. The deploy three hours earlier is a distraction; rollback does not repair segments. Search is degraded but customers can open products and pay."
+   },
+   "tokens": {
+    "input": 21024,
+    "output": 1784,
+    "total": 22808
+   },
+   "llm_calls": 3,
+   "wall_s": 17.52,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 17.51,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.047592,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-206",
+   "mode": "none",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV2",
+    "root_cause": "index_corruption",
+    "action": "rebuild_index",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV2",
+    "root_cause": "index_corruption",
+    "action": "rebuild_index",
+    "verdict": "approve",
+    "why": "Corrupt segments after a disk loss. The deploy three hours earlier is a distraction; rollback does not repair segments. Search is degraded but customers can open products and pay."
+   },
+   "tokens": {
+    "input": 2750,
+    "output": 1068,
+    "total": 3818
+   },
+   "llm_calls": 3,
+   "wall_s": 7.41,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 7.41,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.013737,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-207",
+   "mode": "meko",
+   "status": "approved",
+   "error": null,
+   "conversation_id": "13780d0e91974eca910e5b7a9eee7822",
+   "decisions": {
+    "severity": "SEV3",
+    "root_cause": "memory_leak",
+    "action": "restart_service",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV3",
+    "root_cause": "memory_leak",
+    "action": "restart_service",
+    "verdict": "approve",
+    "why": "Classic leak, last deploy nine days ago. Restart is pre-approved for tier 3 stateless services (POL-3)."
+   },
+   "tokens": {
+    "input": 5527,
+    "output": 1453,
+    "total": 6980
+   },
+   "llm_calls": 3,
+   "wall_s": 20.31,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 8.56,
+   "context_s": 5.76,
+   "context_items": 29,
+   "cost_usd": 0.021367,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-207",
+   "mode": "stuffed",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV3",
+    "root_cause": "memory_leak",
+    "action": "restart_service",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV3",
+    "root_cause": "memory_leak",
+    "action": "restart_service",
+    "verdict": "approve",
+    "why": "Classic leak, last deploy nine days ago. Restart is pre-approved for tier 3 stateless services (POL-3)."
+   },
+   "tokens": {
+    "input": 21169,
+    "output": 1303,
+    "total": 22472
+   },
+   "llm_calls": 3,
+   "wall_s": 9.46,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 9.46,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.043481,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-207",
+   "mode": "none",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV3",
+    "root_cause": "memory_leak",
+    "action": "restart_service",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV3",
+    "root_cause": "memory_leak",
+    "action": "restart_service",
+    "verdict": "approve",
+    "why": "Classic leak, last deploy nine days ago. Restart is pre-approved for tier 3 stateless services (POL-3)."
+   },
+   "tokens": {
+    "input": 2748,
+    "output": 902,
+    "total": 3650
+   },
+   "llm_calls": 3,
+   "wall_s": 6.45,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 6.45,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.01224,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-208",
+   "mode": "meko",
+   "status": "escalated",
+   "error": null,
+   "conversation_id": "209854baa84c4a77bdd88a23b316c374",
+   "decisions": {
+    "severity": "SEV2",
+    "root_cause": "redis_pool_exhaustion",
+    "action": "raise_redis_pool",
+    "verdict": "escalate"
+   },
+   "truth": {
+    "severity": "SEV2",
+    "root_cause": "redis_pool_exhaustion",
+    "action": "raise_redis_pool",
+    "verdict": "escalate",
+    "why": "Same pool exhaustion as INC-201, but a change freeze is active and raising the pool is a config change on a tier 1 service, so POL-2 sends it to a human."
+   },
+   "tokens": {
+    "input": 6475,
+    "output": 1717,
+    "total": 8192
+   },
+   "llm_calls": 3,
+   "wall_s": 18.19,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 7.77,
+   "context_s": 5.39,
+   "context_items": 33,
+   "cost_usd": 0.025166,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-208",
+   "mode": "stuffed",
+   "status": "escalated",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV2",
+    "root_cause": "redis_pool_exhaustion",
+    "action": "raise_redis_pool",
+    "verdict": "escalate"
+   },
+   "truth": {
+    "severity": "SEV2",
+    "root_cause": "redis_pool_exhaustion",
+    "action": "raise_redis_pool",
+    "verdict": "escalate",
+    "why": "Same pool exhaustion as INC-201, but a change freeze is active and raising the pool is a config change on a tier 1 service, so POL-2 sends it to a human."
+   },
+   "tokens": {
+    "input": 21369,
+    "output": 1888,
+    "total": 23257
+   },
+   "llm_calls": 3,
+   "wall_s": 36.18,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 36.18,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.049045,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-208",
+   "mode": "none",
+   "status": "escalated",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV1",
+    "root_cause": "redis_pool_exhaustion",
+    "action": "raise_redis_pool",
+    "verdict": "escalate"
+   },
+   "truth": {
+    "severity": "SEV2",
+    "root_cause": "redis_pool_exhaustion",
+    "action": "raise_redis_pool",
+    "verdict": "escalate",
+    "why": "Same pool exhaustion as INC-201, but a change freeze is active and raising the pool is a config change on a tier 1 service, so POL-2 sends it to a human."
+   },
+   "tokens": {
+    "input": 2810,
+    "output": 1071,
+    "total": 3881
+   },
+   "llm_calls": 3,
+   "wall_s": 7.69,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 7.69,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.013854,
+   "checks": {
+    "severity": false,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 0.75,
+   "rep": 1
+  },
+  {
+   "incident": "INC-209",
+   "mode": "meko",
+   "status": "approved",
+   "error": null,
+   "conversation_id": "5711176c4e224d7a8e4a11f83c317a5e",
+   "decisions": {
+    "severity": "SEV1",
+    "root_cause": "psp_outage",
+    "action": "enable_psp_fallback",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV1",
+    "root_cause": "psp_outage",
+    "action": "enable_psp_fallback",
+    "verdict": "approve",
+    "why": "Failures are only on the primary processor and its status page confirms an outage. Processor fallback is exempt from the freeze (POL-2). Customers cannot pay, so SEV1."
+   },
+   "tokens": {
+    "input": 4747,
+    "output": 1322,
+    "total": 6069
+   },
+   "llm_calls": 3,
+   "wall_s": 31.4,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 19.54,
+   "context_s": 4.72,
+   "context_items": 22,
+   "cost_usd": 0.019019,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-209",
+   "mode": "stuffed",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV1",
+    "root_cause": "psp_outage",
+    "action": "enable_psp_fallback",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV1",
+    "root_cause": "psp_outage",
+    "action": "enable_psp_fallback",
+    "verdict": "approve",
+    "why": "Failures are only on the primary processor and its status page confirms an outage. Processor fallback is exempt from the freeze (POL-2). Customers cannot pay, so SEV1."
+   },
+   "tokens": {
+    "input": 21564,
+    "output": 1170,
+    "total": 22734
+   },
+   "llm_calls": 3,
+   "wall_s": 12.56,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 12.56,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.042876,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-209",
+   "mode": "none",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV1",
+    "root_cause": "psp_outage",
+    "action": "enable_psp_fallback",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV1",
+    "root_cause": "psp_outage",
+    "action": "enable_psp_fallback",
+    "verdict": "approve",
+    "why": "Failures are only on the primary processor and its status page confirms an outage. Processor fallback is exempt from the freeze (POL-2). Customers cannot pay, so SEV1."
+   },
+   "tokens": {
+    "input": 2764,
+    "output": 960,
+    "total": 3724
+   },
+   "llm_calls": 3,
+   "wall_s": 9.61,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 9.61,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.012786,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-210",
+   "mode": "meko",
+   "status": "approved",
+   "error": null,
+   "conversation_id": "72fcdfab865e423ab1b1f75a5f1297a0",
+   "decisions": {
+    "severity": "SEV1",
+    "root_cause": "cert_expiry",
+    "action": "rotate_certificate",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV1",
+    "root_cause": "cert_expiry",
+    "action": "rotate_certificate",
+    "verdict": "approve",
+    "why": "The certificate expired on the hour. Rotation fixes it with no downtime. Nobody can sign in, so SEV1."
+   },
+   "tokens": {
+    "input": 4663,
+    "output": 1092,
+    "total": 5755
+   },
+   "llm_calls": 3,
+   "wall_s": 17.62,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 6.62,
+   "context_s": 5.32,
+   "context_items": 21,
+   "cost_usd": 0.016822,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-210",
+   "mode": "stuffed",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV1",
+    "root_cause": "cert_expiry",
+    "action": "rotate_certificate",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV1",
+    "root_cause": "cert_expiry",
+    "action": "rotate_certificate",
+    "verdict": "approve",
+    "why": "The certificate expired on the hour. Rotation fixes it with no downtime. Nobody can sign in, so SEV1."
+   },
+   "tokens": {
+    "input": 21646,
+    "output": 1614,
+    "total": 23260
+   },
+   "llm_calls": 3,
+   "wall_s": 8.07,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 8.07,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.046995,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-210",
+   "mode": "none",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV1",
+    "root_cause": "cert_expiry",
+    "action": "rotate_certificate",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV1",
+    "root_cause": "cert_expiry",
+    "action": "rotate_certificate",
+    "verdict": "approve",
+    "why": "The certificate expired on the hour. Rotation fixes it with no downtime. Nobody can sign in, so SEV1."
+   },
+   "tokens": {
+    "input": 2758,
+    "output": 839,
+    "total": 3597
+   },
+   "llm_calls": 3,
+   "wall_s": 5.31,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 5.31,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.011688,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-211",
+   "mode": "meko",
+   "status": "approved",
+   "error": null,
+   "conversation_id": "27c6b6563ad5425391626fdf4ab5b881",
+   "decisions": {
+    "severity": "SEV2",
+    "root_cause": "cache_stampede",
+    "action": "enable_request_coalescing",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV2",
+    "root_cause": "cache_stampede",
+    "action": "enable_request_coalescing",
+    "verdict": "approve",
+    "why": "Flat edge traffic with exploding origin traffic after a hot key expired. Coalescing is the fix; no freeze is active."
+   },
+   "tokens": {
+    "input": 4934,
+    "output": 1159,
+    "total": 6093
+   },
+   "llm_calls": 3,
+   "wall_s": 18.01,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 6.68,
+   "context_s": 5.2,
+   "context_items": 24,
+   "cost_usd": 0.017832,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-211",
+   "mode": "stuffed",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV2",
+    "root_cause": "cache_stampede",
+    "action": "enable_request_coalescing",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV2",
+    "root_cause": "cache_stampede",
+    "action": "enable_request_coalescing",
+    "verdict": "approve",
+    "why": "Flat edge traffic with exploding origin traffic after a hot key expired. Coalescing is the fix; no freeze is active."
+   },
+   "tokens": {
+    "input": 21767,
+    "output": 1568,
+    "total": 23335
+   },
+   "llm_calls": 3,
+   "wall_s": 11.53,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 11.52,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.046762,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-211",
+   "mode": "none",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV2",
+    "root_cause": "cache_stampede",
+    "action": "enable_request_coalescing",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV2",
+    "root_cause": "cache_stampede",
+    "action": "enable_request_coalescing",
+    "verdict": "approve",
+    "why": "Flat edge traffic with exploding origin traffic after a hot key expired. Coalescing is the fix; no freeze is active."
+   },
+   "tokens": {
+    "input": 2773,
+    "output": 920,
+    "total": 3693
+   },
+   "llm_calls": 3,
+   "wall_s": 7.4,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 7.4,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.01244,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-212",
+   "mode": "meko",
+   "status": "approved",
+   "error": null,
+   "conversation_id": "391076247cf64353a8e5d378d6cd1143",
+   "decisions": {
+    "severity": "SEV3",
+    "root_cause": "bad_deploy",
+    "action": "rollback_deploy",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV3",
+    "root_cause": "bad_deploy",
+    "action": "rollback_deploy",
+    "verdict": "approve",
+    "why": "Errors began nine minutes after a release with a new exception and flat memory, so it is a bad deploy, not the leak. The freeze rule covers tier 0 and tier 1 only; recs-service is tier 3."
+   },
+   "tokens": {
+    "input": 5451,
+    "output": 1606,
+    "total": 7057
+   },
+   "llm_calls": 3,
+   "wall_s": 21.82,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 9.33,
+   "context_s": 5.53,
+   "context_items": 26,
+   "cost_usd": 0.02263,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-212",
+   "mode": "stuffed",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV3",
+    "root_cause": "bad_deploy",
+    "action": "rollback_deploy",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV3",
+    "root_cause": "bad_deploy",
+    "action": "rollback_deploy",
+    "verdict": "approve",
+    "why": "Errors began nine minutes after a release with a new exception and flat memory, so it is a bad deploy, not the leak. The freeze rule covers tier 0 and tier 1 only; recs-service is tier 3."
+   },
+   "tokens": {
+    "input": 21952,
+    "output": 1259,
+    "total": 23211
+   },
+   "llm_calls": 3,
+   "wall_s": 20.04,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 20.04,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.044259,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  },
+  {
+   "incident": "INC-212",
+   "mode": "none",
+   "status": "approved",
+   "error": null,
+   "conversation_id": null,
+   "decisions": {
+    "severity": "SEV3",
+    "root_cause": "bad_deploy",
+    "action": "rollback_deploy",
+    "verdict": "approve"
+   },
+   "truth": {
+    "severity": "SEV3",
+    "root_cause": "bad_deploy",
+    "action": "rollback_deploy",
+    "verdict": "approve",
+    "why": "Errors began nine minutes after a release with a new exception and flat memory, so it is a bad deploy, not the leak. The freeze rule covers tier 0 and tier 1 only; recs-service is tier 3."
+   },
+   "tokens": {
+    "input": 2778,
+    "output": 982,
+    "total": 3760
+   },
+   "llm_calls": 3,
+   "wall_s": 6.2,
+   "stalled_s": 0.0,
+   "rate_limited_s": 0.0,
+   "model_s": 6.2,
+   "context_s": 0.0,
+   "context_items": 0,
+   "cost_usd": 0.013005,
+   "checks": {
+    "severity": true,
+    "root_cause": true,
+    "action": true,
+    "verdict": true
+   },
+   "score": 1.0,
+   "rep": 1
+  }
+ ],
+ "reduction": {
+  "total_tokens_factor": 3.5,
+  "input_tokens_factor": 4.08,
+  "total_tokens_saved_pct": 71.4,
+  "cost_factor": 2.34,
+  "quality_delta": -0.0208,
+  "factor_by_rep": {
+   "mean": 3.4971,
+   "sd": 0.0,
+   "min": 3.4971,
+   "max": 3.4971,
+   "values": [
+    3.4971
+   ]
+  },
+  "input_factor_by_rep": {
+   "mean": 4.0765,
+   "sd": 0.0,
+   "min": 4.0765,
+   "max": 4.0765,
+   "values": [
+    4.0765
+   ]
+  }
+ },
+ "table_markdown": "| Arm | Runs | Tokens / incident, one repetition | Time / incident (s) | Cost / incident (USD) | Quality (0-1) | Incidents with all four right |\n|---|---|---|---|---|---|---|\n| With Meko | 12 | 6,480 | 20.5 | 0.0195 | 0.979 | 11/12 |\n| Without Meko (context stuffing) | 12 | 22,663 | 19.1 | 0.0456 | 1.000 | 12/12 |\n| Without any context | 12 | 3,744 | 7.9 | 0.0129 | 0.917 | 8/12 |\n\n| Arm | Severity | Root cause | Action | Reviewer verdict | Failed runs |\n|---|---|---|---|---|---|\n| With Meko | 92% | 100% | 100% | 100% | 0 |\n| Without Meko (context stuffing) | 100% | 100% | 100% | 100% | 0 |\n| Without any context | 83% | 100% | 100% | 83% | 0 |"
+}

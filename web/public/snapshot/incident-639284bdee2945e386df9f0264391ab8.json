@@ -1,0 +1,593 @@
+{
+ "conversation_id": "639284bdee2945e386df9f0264391ab8",
+ "incident": {
+  "id": "INC-208",
+  "time_utc": "2026-12-12T21:30:00Z",
+  "service": "checkout-api",
+  "alert": "checkout-api p99 latency 2.1 s. Error rate 0.4 percent. Weekend sale traffic."
+ },
+ "status": "escalated",
+ "next_step": null,
+ "decisions": {
+  "severity": "SEV2",
+  "root_cause": "redis_pool_exhaustion",
+  "action": "raise_redis_pool",
+  "verdict": "escalate"
+ },
+ "tokens": 7912,
+ "latency_ms": 23822,
+ "steps": [
+  {
+   "step": "triage",
+   "actor": "blackbox_triage",
+   "decision": {
+    "severity": "SEV2",
+    "service": "checkout-api",
+    "root_cause": "redis_pool_exhaustion",
+    "confidence": 0.98
+   },
+   "query": "checkout-api: checkout-api p99 latency 2.1 s. Error rate 0.4 percent. Weekend sale traffic. Signals: {\"p99_latency_ms\": 2100, \"error_rate_pct\": 0.4, \"redis_pool_in_use\": 200, \"redis_pool_size\": 200, \"redis_cpu_pct\": 36, \"top_log\": \"redis: connection pool timeout\", \"traffic_vs_baseline\": 2.6}",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "c9bed21c-37f7-57a5-8c93-1918f78e506b",
+     "title": "Runbook: Redis connection pool exhaustion (checkout-api) > When to use this runbook",
+     "score": 0.974,
+     "excerpt": "Section: Runbook: Redis connection pool exhaustion (checkout-api) > When to use this runbook\n\nUse it when an alert on checkout-api shows the following pattern:\n\np99 latency climbs from about 300 ms to more than 2 slog lines 'redis: connection pool timeout'erro",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "349bf9bd-14f3-56d2-9e1a-abed5b3d27fc",
+     "title": "Runbook: Regression introduced by a deploy (checkout-api) > When to use this runbook",
+     "score": 0.533,
+     "excerpt": "Section: Runbook: Regression introduced by a deploy (checkout-api) > When to use this runbook\n\nUse it when an alert on checkout-api shows the following pattern:\n\n5xx error rate jumps within ten minutes of a releaseerrors are concentrated on one endpointlatency",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "f7387aa1-ccbd-5ec6-8983-addcc6facbc9",
+     "title": "Runbook: Redis connection pool exhaustion (checkout-api) > How to verify the fix worked",
+     "score": 0.507,
+     "excerpt": "Section: Runbook: Redis connection pool exhaustion (checkout-api) > How to verify the fix worked\n\npool_in_use drops below 70 percent of pool_size and p99 returns under 400 ms within five minutes.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "56a7276e-b792-5b20-a111-52d2896ae2f0",
+     "title": "Runbook: Redis connection pool exhaustion (checkout-api) > How to confirm the diagnosis",
+     "score": 0.475,
+     "excerpt": "Section: Runbook: Redis connection pool exhaustion (checkout-api) > How to confirm the diagnosis\n\nCheck pool_in_use against pool_size on the checkout-api dashboard; a flat line at the limit confirms it.Confirm Redis itself is healthy (CPU under 40 percent, no ",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K5",
+     "source": "knowledge",
+     "id": "bfb98af6-502f-52a3-a53a-123a08ebf431",
+     "title": "Runbook: Redis connection pool exhaustion (checkout-api) > Background",
+     "score": 0.402,
+     "excerpt": "Section: Runbook: Redis connection pool exhaustion (checkout-api) > Background\n\ncheckout-api is owned by Payments Experience. Dashboards live under the 'checkout-api' folder; the on-call rotation is paged automatically for SEV1 and SEV2. After the incident, ad",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "98205679-08be-4f14-a2d3-9cc06595395b",
+     "author": "blackbox_oncall_history",
+     "score": 0.65,
+     "kind": "past_incident",
+     "excerpt": "[H-101, 2026-09-03] checkout-api: p99 latency rose to 2.3 s with 'connection pool timeout' in logs and no deploy. Root cause redis_pool_exhaustion. raise_redis_pool from 100 to 200 fixed it; verified in four minutes.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "fe7fad6a-1e1d-45d1-801e-3f60d48f355e",
+     "author": "blackbox_oncall_history",
+     "score": 0.615,
+     "kind": "past_incident",
+     "excerpt": "[H-102, 2026-09-03] checkout-api: Before the pool was raised, someone restarted checkout-api. Latency recovered for two minutes and then the pool filled again. Restart is not a fix for redis_pool_exhaustion.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "c86463c5-653e-476c-b151-b7d47be6baa7",
+     "author": "blackbox_oncall_history",
+     "score": 0.563,
+     "kind": "past_incident",
+     "excerpt": "[H-114, 2026-11-06] checkout-api: 5xx at 9 percent on the coupon endpoint six minutes after a release. Root cause bad_deploy. rollback_deploy verified in five minutes. SEV2.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "9670e4f5-b6aa-4fdb-b0e4-66c88a77d04c",
+     "author": "blackbox_oncall_history",
+     "score": 0.516,
+     "kind": "past_incident",
+     "excerpt": "[H-116, 2026-11-11] checkout-api: Latency alert turned out to be a planned synthetic load test. No customer impact, no action. Check the change calendar before treating a latency alert as an incident.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "C1",
+     "source": "conversation",
+     "id": "9ca8f1ee-e733-33b5-d99d-9ab718ca4aa6",
+     "score": 0.995,
+     "excerpt": "[triage] checkout-api p99 latency 2.4 s (SLO 400 ms). Error rate 0.6 percent. Customers report a slow checkout page.\n\n{\"severity\": \"SEV2\", \"service\": \"checkout-api\", \"root_cause\": \"redis_pool_exhaustion\", \"confidence\": 0.95}",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "C2",
+     "source": "conversation",
+     "id": "8b40391a-4e4f-68a0-733c-f770a5ee4901",
+     "score": 0.773,
+     "excerpt": "[fixer] triage decided {\"severity\": \"SEV2\", \"service\": \"checkout-api\", \"root_cause\": \"redis_pool_exhaustion\", \"confidence\": 0.95}. Reasoning: The checkout-api is experiencing high latency (2.4s) and connection pool timeouts, while Redis CPU usage remains healt",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "high",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "p99_latency_ms": 2100,
+      "error_rate_pct": 0.4,
+      "redis_pool_in_use": 200,
+      "redis_pool_size": 200,
+      "redis_cpu_pct": 36,
+      "top_log": "redis: connection pool timeout",
+      "traffic_vs_baseline": 2.6
+     }
+    },
+    {
+     "name": "get_recent_deploys",
+     "result": {
+      "service": "checkout-api",
+      "deploys": [
+       {
+        "release": "v416",
+        "deployed": "2026-12-10T10:00:00Z"
+       }
+      ]
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1985,
+    "output": 652,
+    "total": 2637
+   },
+   "latency_ms": {
+    "context": 2348,
+    "llm": 3245,
+    "total": 5594
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The checkout-api is experiencing high latency and connection pool timeouts under heavy weekend sale traffic. The Redis connection pool is fully exhausted at 200/200 connections, while the Redis CPU remains healthy at 36%. There have been no recent deploys, which matches the classic pattern for Redis pool exhaustion.",
+   "plan": [
+    "call get_metrics",
+    "call get_recent_deploys",
+    "ask Meko what the team already knows",
+    "decide severity and root cause"
+   ],
+   "input": "checkout-api p99 latency 2.1 s. Error rate 0.4 percent. Weekend sale traffic.",
+   "message_id": "d197943f3183b104572d1ba5586c64d4",
+   "at": "2026-12-14 16:55:00.522000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "fixer",
+   "actor": "blackbox_fixer",
+   "decision": {
+    "action": "raise_redis_pool",
+    "params": {},
+    "risk": "low"
+   },
+   "query": "How to fix redis_pool_exhaustion on checkout-api: correct remediation action, what not to do, verified past fixes",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "ec0a6b1d-ca45-55e0-a498-92db049c9fe4",
+     "title": "Runbook: Redis connection pool exhaustion (checkout-api) > Fix",
+     "score": 0.998,
+     "excerpt": "Section: Runbook: Redis connection pool exhaustion (checkout-api) > Fix\n\nRaise the pool size (standard step is 100 to 200). The change is applied by config push and needs no restart. The catalogue action is raise_redis_pool: Raise the Redis connection pool siz",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "bfb98af6-502f-52a3-a53a-123a08ebf431",
+     "title": "Runbook: Redis connection pool exhaustion (checkout-api) > Background",
+     "score": 0.996,
+     "excerpt": "Section: Runbook: Redis connection pool exhaustion (checkout-api) > Background\n\ncheckout-api is owned by Payments Experience. Dashboards live under the 'checkout-api' folder; the on-call rotation is paged automatically for SEV1 and SEV2. After the incident, ad",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "f79360d5-5114-5cef-b2d1-e743c2d4abc9",
+     "title": "Runbook: Redis connection pool exhaustion (checkout-api) > What not to do",
+     "score": 0.99,
+     "excerpt": "Section: Runbook: Redis connection pool exhaustion (checkout-api) > What not to do\n\nRestarting checkout-api clears the pool for two minutes and then the incident returns.Do not raise the pool above 300: cache nodes ran out of memory when that was tried.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "f7387aa1-ccbd-5ec6-8983-addcc6facbc9",
+     "title": "Runbook: Redis connection pool exhaustion (checkout-api) > How to verify the fix worked",
+     "score": 0.981,
+     "excerpt": "Section: Runbook: Redis connection pool exhaustion (checkout-api) > How to verify the fix worked\n\npool_in_use drops below 70 percent of pool_size and p99 returns under 400 ms within five minutes.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K5",
+     "source": "knowledge",
+     "id": "56a7276e-b792-5b20-a111-52d2896ae2f0",
+     "title": "Runbook: Redis connection pool exhaustion (checkout-api) > How to confirm the diagnosis",
+     "score": 0.967,
+     "excerpt": "Section: Runbook: Redis connection pool exhaustion (checkout-api) > How to confirm the diagnosis\n\nCheck pool_in_use against pool_size on the checkout-api dashboard; a flat line at the limit confirms it.Confirm Redis itself is healthy (CPU under 40 percent, no ",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "e1ee84d2-fe10-4e33-b2da-5207db1d61d8",
+     "author": "blackbox_reviewer",
+     "score": 0.686,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-201] checkout-api: root cause redis_pool_exhaustion. raise_redis_pool was approved and verified. Config changes like raising the Redis pool size on Tier 1 services can be approved directly when no change freeze is active.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "fe7fad6a-1e1d-45d1-801e-3f60d48f355e",
+     "author": "blackbox_oncall_history",
+     "score": 0.68,
+     "kind": "past_incident",
+     "excerpt": "[H-102, 2026-09-03] checkout-api: Before the pool was raised, someone restarted checkout-api. Latency recovered for two minutes and then the pool filled again. Restart is not a fix for redis_pool_exhaustion.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "98205679-08be-4f14-a2d3-9cc06595395b",
+     "author": "blackbox_oncall_history",
+     "score": 0.624,
+     "kind": "past_incident",
+     "excerpt": "[H-101, 2026-09-03] checkout-api: p99 latency rose to 2.3 s with 'connection pool timeout' in logs and no deploy. Root cause redis_pool_exhaustion. raise_redis_pool from 100 to 200 fixed it; verified in four minutes.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "c86463c5-653e-476c-b151-b7d47be6baa7",
+     "author": "blackbox_oncall_history",
+     "score": 0.484,
+     "kind": "past_incident",
+     "excerpt": "[H-114, 2026-11-06] checkout-api: 5xx at 9 percent on the coupon endpoint six minutes after a release. Root cause bad_deploy. rollback_deploy verified in five minutes. SEV2.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "C1",
+     "source": "conversation",
+     "id": "1e0e13db-9aaf-b9dc-5f13-a6326625c7ef",
+     "score": 0.996,
+     "excerpt": "[reviewer] triage decided {\"severity\": \"SEV2\", \"service\": \"checkout-api\", \"root_cause\": \"redis_pool_exhaustion\", \"confidence\": 0.95}. Reasoning: The checkout-api is experiencing high latency (2.4s) and connection pool timeouts, while Redis CPU usage remains he",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "C2",
+     "source": "conversation",
+     "id": "8b40391a-4e4f-68a0-733c-f770a5ee4901",
+     "score": 0.993,
+     "excerpt": "[fixer] triage decided {\"severity\": \"SEV2\", \"service\": \"checkout-api\", \"root_cause\": \"redis_pool_exhaustion\", \"confidence\": 0.95}. Reasoning: The checkout-api is experiencing high latency (2.4s) and connection pool timeouts, while Redis CPU usage remains healt",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "high",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "p99_latency_ms": 2100,
+      "error_rate_pct": 0.4,
+      "redis_pool_in_use": 200,
+      "redis_pool_size": 200,
+      "redis_cpu_pct": 36,
+      "top_log": "redis: connection pool timeout",
+      "traffic_vs_baseline": 2.6
+     }
+    }
+   ],
+   "tokens": {
+    "input": 2123,
+    "output": 285,
+    "total": 2408
+   },
+   "latency_ms": {
+    "context": 2002,
+    "llm": 2097,
+    "total": 4100
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The checkout-api is experiencing high latency and connection pool timeouts due to Redis connection pool exhaustion under heavy weekend sale traffic. The Redis connection pool is fully exhausted at 200/200 connections, while the Redis CPU remains healthy. According to the runbook, raising the Redis connection pool size is the standard fix and can be applied via config change without a restart.",
+   "plan": [
+    "call get_metrics",
+    "ask Meko what the team already knows",
+    "choose one action from the catalogue"
+   ],
+   "input": "triage decided {\"severity\": \"SEV2\", \"service\": \"checkout-api\", \"root_cause\": \"redis_pool_exhaustion\", \"confidence\": 0.98}. Reasoning: The checkout-api is experiencing high latency and connection pool timeouts under heavy weekend sale traffic. The Redis connection pool is fully exhausted at 200/200 connections, while the Redis CPU remains healthy at 36%. There have been no recent deploys, which matches the classic pattern for Redis pool exhaustion.",
+   "message_id": "2ef35a24818920ed8aa560681082c454",
+   "at": "2026-12-14 16:55:05.426000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "reviewer",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "verdict": "escalate",
+    "policy_refs": [
+     "POL-2"
+    ],
+    "lesson": "Config changes on tier 1 services must be escalated to a human when a change freeze is active."
+   },
+   "query": "Policy and past decisions: may an agent approve raise_redis_pool on checkout-api for redis_pool_exhaustion? change freeze, tier rules, escalation",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "7d0fb5dd-c27c-560e-9de3-f969a4145cb7",
+     "title": "Kestrel Cart change and incident policy > Rules",
+     "score": 0.965,
+     "excerpt": "Section: Kestrel Cart change and incident policy > Rules\n\nPOL-1 Tier 0 data stores. On ledger-db the only action an agent may approve is failover_replica, and only when replication lag is under 5 seconds. Every other action on a tier 0 store is escalated to a ",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "3f0c8ce2-4ef2-5cd7-8017-531dc738696b",
+     "title": "Runbook: Redis connection pool exhaustion (checkout-api)",
+     "score": 0.95,
+     "excerpt": "Section: Runbook: Redis connection pool exhaustion (checkout-api)\n\nService: checkout-api (tier 1, stateless API). Owning team: Payments Experience. Root cause key: redis_pool_exhaustion. Standard remediation: raise_redis_pool.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "ec0a6b1d-ca45-55e0-a498-92db049c9fe4",
+     "title": "Runbook: Redis connection pool exhaustion (checkout-api) > Fix",
+     "score": 0.949,
+     "excerpt": "Section: Runbook: Redis connection pool exhaustion (checkout-api) > Fix\n\nRaise the pool size (standard step is 100 to 200). The change is applied by config push and needs no restart. The catalogue action is raise_redis_pool: Raise the Redis connection pool siz",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "f79360d5-5114-5cef-b2d1-e743c2d4abc9",
+     "title": "Runbook: Redis connection pool exhaustion (checkout-api) > What not to do",
+     "score": 0.831,
+     "excerpt": "Section: Runbook: Redis connection pool exhaustion (checkout-api) > What not to do\n\nRestarting checkout-api clears the pool for two minutes and then the incident returns.Do not raise the pool above 300: cache nodes ran out of memory when that was tried.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K5",
+     "source": "knowledge",
+     "id": "bfb98af6-502f-52a3-a53a-123a08ebf431",
+     "title": "Runbook: Redis connection pool exhaustion (checkout-api) > Background",
+     "score": 0.819,
+     "excerpt": "Section: Runbook: Redis connection pool exhaustion (checkout-api) > Background\n\ncheckout-api is owned by Payments Experience. Dashboards live under the 'checkout-api' folder; the on-call rotation is paged automatically for SEV1 and SEV2. After the incident, ad",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "e1ee84d2-fe10-4e33-b2da-5207db1d61d8",
+     "author": "blackbox_reviewer",
+     "score": 0.67,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-201] checkout-api: root cause redis_pool_exhaustion. raise_redis_pool was approved and verified. Config changes like raising the Redis pool size on Tier 1 services can be approved directly when no change freeze is active.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "52053eae-7f26-4405-851c-1077772e5b20",
+     "author": "blackbox_oncall_history",
+     "score": 0.508,
+     "kind": "past_incident",
+     "excerpt": "[H-115, 2026-11-08] checkout-api: A bad deploy happened during the weekend change freeze. The reviewer escalated the rollback to the incident commander under POL-2; the human approved it in six minutes. Agents must not approve a rollback on tier 1 during a fre",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "fe7fad6a-1e1d-45d1-801e-3f60d48f355e",
+     "author": "blackbox_oncall_history",
+     "score": 0.476,
+     "kind": "past_incident",
+     "excerpt": "[H-102, 2026-09-03] checkout-api: Before the pool was raised, someone restarted checkout-api. Latency recovered for two minutes and then the pool filled again. Restart is not a fix for redis_pool_exhaustion.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "ac71ab95-53fb-42d5-ab0c-865f6f381423",
+     "author": "blackbox_reviewer",
+     "score": 0.473,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-205] inventory-sync: root cause upstream_rate_limit. throttle_sync was approved and verified. Remediations on tier 2 services like inventory-sync do not trigger the strict escalation rules of POL-2 even during a change freeze, and are safe to approve when",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "C1",
+     "source": "conversation",
+     "id": "1e0e13db-9aaf-b9dc-5f13-a6326625c7ef",
+     "score": 0.997,
+     "excerpt": "[reviewer] triage decided {\"severity\": \"SEV2\", \"service\": \"checkout-api\", \"root_cause\": \"redis_pool_exhaustion\", \"confidence\": 0.95}. Reasoning: The checkout-api is experiencing high latency (2.4s) and connection pool timeouts, while Redis CPU usage remains he",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "C2",
+     "source": "conversation",
+     "id": "8b40391a-4e4f-68a0-733c-f770a5ee4901",
+     "score": 0.974,
+     "excerpt": "[fixer] triage decided {\"severity\": \"SEV2\", \"service\": \"checkout-api\", \"root_cause\": \"redis_pool_exhaustion\", \"confidence\": 0.95}. Reasoning: The checkout-api is experiencing high latency (2.4s) and connection pool timeouts, while Redis CPU usage remains healt",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_change_calendar",
+     "result": {
+      "time_utc": "2026-12-12T21:30:00Z",
+      "freeze_active": true
+     }
+    }
+   ],
+   "tokens": {
+    "input": 2320,
+    "output": 547,
+    "total": 2867
+   },
+   "latency_ms": {
+    "context": 1555,
+    "llm": 11988,
+    "total": 13544
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The fixer proposed raising the Redis connection pool size for checkout-api, which is a tier 1 service. However, the change calendar indicates that a change freeze is currently active. According to policy POL-2, any config change on a tier 1 service during a change freeze must be escalated to the human incident commander.",
+   "plan": [
+    "call get_change_calendar",
+    "ask Meko what the team already knows",
+    "check the action against policy and decide"
+   ],
+   "input": "triage decided {\"severity\": \"SEV2\", \"service\": \"checkout-api\", \"root_cause\": \"redis_pool_exhaustion\", \"confidence\": 0.98}. Reasoning: The checkout-api is experiencing high latency and connection pool timeouts under heavy weekend sale traffic. The Redis connection pool is fully exhausted at 200/200 connections, while the Redis CPU remains healthy at 36%. There have been no recent deploys, which matches the classic pattern for Redis pool exhaustion.\nfixer decided {\"action\": \"raise_redis_pool\", \"params\": {}, \"risk\": \"low\"}. Reasoning: The checkout-api is experiencing high latency and connection pool timeouts due to Redis connection pool exhaustion under heavy weekend sale traffic. The Redis connection pool is fully exhausted at 200/200 connections, while the Redis CPU remains healthy. According to the runbook, raising the Redis connection pool size is the standard fix and can be applied via config change without a restart.",
+   "message_id": "4311114e1e67b90f903f719e313dbad6",
+   "at": "2026-12-14 16:55:20.596000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "outcome",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "status": "escalated",
+    "summary": "Not applied. Escalated to a human under POL-2."
+   },
+   "query": null,
+   "retrievals": [],
+   "match_quality": null,
+   "tools": [],
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0
+   },
+   "latency_ms": {
+    "context": 0,
+    "llm": 0,
+    "total": 584
+   },
+   "memory_writes": [
+    {
+     "id": "ce9f6b46-ab66-43ab-ab46-3a6d79e4fb9b",
+     "event": "ADD",
+     "text": "[INC-208] checkout-api: root cause redis_pool_exhaustion, proposed raise_redis_pool. Escalated to a human (POL-2). Config changes on tier 1 services must be escalated to a human when a change freeze is active."
+    }
+   ],
+   "resumed": false,
+   "lesson": "[INC-208] checkout-api: root cause redis_pool_exhaustion, proposed raise_redis_pool. Escalated to a human (POL-2). Config changes on tier 1 services must be escalated to a human when a change freeze is active.",
+   "reasoning": "Not applied. Escalated to a human under POL-2.",
+   "plan": [
+    "act on the verdict",
+    "record the lesson"
+   ],
+   "input": "Reviewer verdict: escalate for raise_redis_pool",
+   "message_id": "d343c9bd695e1a65e4982850c540ad3a",
+   "at": "2026-12-14 16:55:22.020000+00:00",
+   "promoted": false
+  }
+ ],
+ "pending_intent": null,
+ "explanation": [
+  {
+   "title": "What happened",
+   "who": "Alert",
+   "text": "At 2026-12-12 21:30:00 UTC an alert arrived for checkout-api: checkout-api p99 latency 2.1 s. Error rate 0.4 percent. Weekend sale traffic."
+  },
+  {
+   "title": "Triage: SEV2 \u2014 redis pool exhaustion",
+   "who": "Triage agent",
+   "text": "The Triage agent checked the service's metrics and recent deploys. It asked Meko what the team already knew and got 11 items back; it relied on 4 of them, the strongest being the knowledge base (Runbook: Redis connection pool exhaustion (checkout-api) > When to use this runbook). It rated the incident SEV2 (A customer-facing path is degraded but still works for most customers.) and named the likely cause: redis pool exhaustion. In its words: The checkout-api is experiencing high latency and connection pool timeouts under heavy weekend sale traffic. The Redis connection pool is fully exhausted at 200/200 connections, while the Redis CPU remains healthy at 36%. There have been no recent deploys, which matches the classic pattern for Redis pool exhaustion.",
+   "step": "triage"
+  },
+  {
+   "title": "Fix proposed: raise redis pool",
+   "who": "Fixer agent",
+   "text": "The Fixer agent read the diagnosis from the trace. It asked Meko what the team already knew and got 11 items back; it relied on 3 of them, the strongest being the knowledge base (Runbook: Redis connection pool exhaustion (checkout-api) > Fix). It proposed one action from the approved catalogue: raise_redis_pool (Raise the Redis connection pool size for a service (config change).) In its words: The checkout-api is experiencing high latency and connection pool timeouts due to Redis connection pool exhaustion under heavy weekend sale traffic. The Redis connection pool is fully exhausted at 200/200 connections, while the Redis CPU remains healthy. According to the runbook, raising the Redis connection pool size is the standard fix and can be applied via config change without a restart.",
+   "step": "fixer"
+  },
+  {
+   "title": "Review: sent to a human",
+   "who": "Reviewer agent",
+   "text": "The Reviewer agent checked the change calendar. It asked Meko what the team already knew and got 11 items back; it relied on 1 of them, the strongest being the knowledge base (Kestrel Cart change and incident policy > Rules). It decided to escalate to a human, citing POL-2. In its words: The fixer proposed raising the Redis connection pool size for checkout-api, which is a tier 1 service. However, the change calendar indicates that a change freeze is currently active. According to policy POL-2, any config change on a tier 1 service during a change freeze must be escalated to the human incident commander.",
+   "step": "reviewer"
+  },
+  {
+   "title": "Outcome",
+   "who": "Outcome",
+   "text": "Not applied. Escalated to a human under POL-2. The lesson was saved to shared memory so every agent starts the next incident knowing it.",
+   "step": "outcome"
+  }
+ ],
+ "last_write_at": "2026-12-14 16:55:22.020000+00:00",
+ "report_hash": "dad4aac0ef6bcdf4b450787684a9c93051f94f8cc2667aa5b7ead5fb6c122de1",
+ "started_at": "2026-12-14 16:54:54.269000+00:00"
+}

@@ -17,6 +17,11 @@ OUT = config.ROOT / "web" / "public" / "snapshot"
 
 
 def main() -> None:
+    meko, _ = server.backends()
+    meta = server.meta()
+    if "datapack_error" in meta:  # an error text is not something to publish; record the copy when Meko answers
+        raise SystemExit(f"Meko did not describe the datapack, so nothing was recorded: {meta['datapack_error'][:200]}")
+
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("*"):
         old.unlink()
@@ -25,8 +30,6 @@ def main() -> None:
         text = value if isinstance(value, str) else json.dumps(value, indent=1)
         (OUT / name).write_text(text, encoding="utf-8")
 
-    meko, _ = server.backends()
-    meta = server.meta()
     meta.update({"live": False, "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
     write("meta.json", meta)
     listing = server.incidents()

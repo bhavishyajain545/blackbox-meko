@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Component, useCallback, useEffect, useState, type ReactNode } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Activity, BookOpen, Brain, Download, FileText, Gauge, ListTree, Loader2, MessageCircleQuestion, Play, Radio } from 'lucide-react'
@@ -11,6 +11,15 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   escalated: { label: 'Sent to a human', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
   interrupted: { label: 'Interrupted', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
 }
+/** One view that fails to render shows a message instead of blanking the whole page. */
+class Boundary extends Component<{ children: ReactNode }, { error: string }> {
+  state = { error: '' }
+  static getDerivedStateFromError(error: Error) { return { error: error.message || String(error) } }
+  render() {
+    return this.state.error ? <p className="p-8 text-sm text-rose-200" role="alert">This view could not be shown: {this.state.error}</p> : this.props.children
+  }
+}
+
 const Badge = ({ status }: { status: string }) => {
   const s = STATUS[status] ?? { label: status, cls: 'bg-line text-muted border-line' }
   return <span data-testid="status" className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${s.cls}`}>{s.label}</span>
@@ -58,6 +67,9 @@ export default function App() {
       if (run.state !== 'running') {
         setBusy('')
         if (run.state === 'error') setError(run.error)
+        // a run that stopped because Meko or the model did not answer (not a simulated crash) must say so
+        else if (run.status === 'failed' && run.error_note && !String(run.error_note).startsWith('simulated crash'))
+          setError(`The run stopped: ${run.error_note}. The steps it finished are stored in Meko, so it can be resumed.`)
         if (run.conversation_id) {
           await refresh(run.conversation_id)
           setDetail(await api.incident(run.conversation_id, true)); setReport(''); setTab('timeline')
@@ -107,8 +119,8 @@ export default function App() {
       </header>
       {error && <div className="border-b border-rose-500/30 bg-rose-500/10 px-5 py-2 text-sm text-rose-200" role="alert">{error} <button className="ml-2 underline" onClick={() => setError('')}>dismiss</button></div>}
 
-      {view === 'bench' && <div className="flex-1 overflow-y-auto"><Bench /></div>}
-      {view === 'health' && <div className="flex-1 overflow-y-auto"><Health /></div>}
+      {view === 'bench' && <div className="flex-1 overflow-y-auto"><Boundary><Bench /></Boundary></div>}
+      {view === 'health' && <div className="flex-1 overflow-y-auto"><Boundary><Health /></Boundary></div>}
       {view === 'incidents' && (
         <div className="flex min-h-0 flex-1">
           <aside className="flex w-80 shrink-0 flex-col border-r border-line bg-panel/50">
@@ -148,8 +160,8 @@ export default function App() {
                     <button key={key} data-testid={`tab-${key}`} onClick={() => setTab(key)} className={`-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 ${tab === key ? 'border-accent text-white' : 'border-transparent text-muted hover:text-slate-200'}`}><Icon size={15} />{label}</button>
                   ))}
                 </div>
-                <div className="pt-5">
-                  {tab === 'timeline' && <Timeline detail={detail} onResume={resume} onPromote={promote} canAct={!STATIC && !busy} />}
+                <div className="pt-5"><Boundary key={`${detail.conversation_id}-${tab}`}>
+                  {tab === 'timeline' && <Timeline detail={detail} onResume={resume} onPromote={promote} canAct={!STATIC && !busy} live={!STATIC} />}
                   {tab === 'explain' && (
                     <ol className="space-y-3" data-testid="explain">
                       <p className="text-sm text-muted">Written for someone who has never seen this system. Every sentence is assembled from the trace stored in Meko; no model writes this page.</p>
@@ -170,7 +182,7 @@ export default function App() {
                       <div className="prose-report overflow-x-auto rounded-2xl border border-line bg-panel p-6">{report ? <Markdown remarkPlugins={[remarkGfm]}>{report}</Markdown> : 'Loading…'}</div>
                     </div>
                   )}
-                </div>
+                </Boundary></div>
               </div>
             )}
           </main>
@@ -192,7 +204,7 @@ function RunPanel({ onRun, busy }: { onRun: (id: string, failAt: string | null) 
       </select>
       <div className="flex gap-2">
         <select aria-label="Simulate a crash" value={failAt} onChange={e => setFailAt(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-line bg-ink px-2 py-1.5 text-xs text-slate-300">
-          <option value="">Run to the end</option><option value="fixer">Crash before the fixer</option><option value="reviewer">Crash before the reviewer</option>
+          <option value="">Run to the end</option><option value="fixer">Crash before the fixer</option><option value="reviewer">Crash before the reviewer</option><option value="record">Crash after the fix is applied, before it is recorded</option>
         </select>
         <button data-testid="run" disabled={!!busy || !pick} onClick={() => onRun(pick, failAt || null)} className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-black disabled:opacity-50"><Play size={14} /> Run</button>
       </div>

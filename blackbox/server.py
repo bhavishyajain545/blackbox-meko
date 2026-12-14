@@ -16,21 +16,45 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import config, trace, world
 from .crew import CREW_AGENT, STEPS, Crew
+from .llm import LLMError
+from .meko import MekoError
 
 FAKE = os.environ.get("BLACKBOX_FAKE") == "1"
+if not FAKE:
+    from . import observe
+    observe.init()  # Sentry Agent Tracing, only if SENTRY_DSN is set
 app = FastAPI(title="Blackbox")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_methods=["*"], allow_headers=["*"])
+# The API has no login: it is a local tool. Refuse requests addressed to any other host name, so a web
+# page cannot reach it by pointing its own domain at 127.0.0.1 (DNS rebinding).
+app.add_middleware(TrustedHostMiddleware,
+                   allowed_hosts=[h for h in os.environ.get("BLACKBOX_ALLOWED_HOSTS", "127.0.0.1,localhost,testserver").split(",") if h])
+
+
+@app.exception_handler(MekoError)
+def meko_unavailable(request: Request, error: MekoError):
+    """Meko did not answer or refused: say so plainly instead of a bare 500."""
+    return JSONResponse(status_code=502, content={"detail": f"Meko could not be reached or refused the request ({error.tool}). "
+                                                            f"Nothing is stored locally, so the page has nothing to show until it answers. "
+                                                            f"Details: {str(error.detail)[:300]}"})
+
+
+@app.exception_handler(LLMError)
+def model_unavailable(request: Request, error: LLMError):
+    return JSONResponse(status_code=502, content={"detail": f"The model did not answer: {str(error)[:300]}"})
+
 
 _lock = threading.Lock()
-_state: dict = {"meko": None, "llm": None, "cache": {}, "runs": {}, "anchor": None}
+_state: dict = {"meko": None, "llm": None, "cache": {}, "runs": {}, "anchor": None, "busy": None}
 
 
 def backends():
@@ -54,7 +78,7 @@ def scripted_answer(role: str, system: str, user: str) -> dict:
     """Offline demo model: answers with the ground truth for the incident in the prompt."""
     incident = next((i for i in world.load_incidents() if f"INCIDENT {i['id']} " in user), world.load_incidents()[0])
     truth = incident["truth"]
-    refs = [r for r in ("K1", "M1") if f"[{r}]" in user]
+    refs = [r for r in ("K1", "M1", "P1") if f"[{r}]" in user]
     base = {"reasoning": f"(scripted offline answer) {truth['why']}", "used_refs": refs, "rejected_refs": []}
     if role == "triage":
         return {**base, "severity": truth["severity"], "service": incident["service"], "root_cause": truth["root_cause"], "confidence": 0.9}
@@ -71,18 +95,21 @@ def incident_for(title: str) -> dict | None:
         return None
 
 
-def load_summary(conversation_id: str, title: str | None = None, fresh: bool = False, expect: int | None = None) -> dict:
+def load_summary(conversation_id: str, title: str | None = None, fresh: bool = False, expect: int | None = None,
+                 expect_intent: bool = False) -> dict:
     cached = _state["cache"].get(conversation_id)
     if cached and not fresh and cached["status"] != "interrupted":
         return cached
     meko, _ = backends()
-    conversation, steps = trace.fetch_steps(meko, conversation_id, expect=expect, wait_s=25 if expect else 0)
+    conversation, steps = trace.fetch_steps(meko, conversation_id, expect=expect, wait_s=25 if (expect or expect_intent) else 0,
+                                            expect_intent=expect_intent)
     # the conversation's own title wins: the list can lag behind a rename or a delete
     incident = incident_for(conversation.get("title") or title or "")
     if incident is None:
         raise HTTPException(404, "not an incident conversation")
-    summary = trace.summarise(conversation_id, incident, steps)
+    summary = trace.summarise(conversation_id, incident, steps, trace.pending_intent(conversation))
     meta = trace._as_dict(conversation.get("metadata"))
+    summary["last_write_at"] = trace.newest_write(conversation)
     summary["report_hash"] = meta.get("report_hash")
     summary["started_at"] = conversation.get("created_at")
     _state["cache"][conversation_id] = summary
@@ -162,7 +189,13 @@ class ResumeRequest(BaseModel):
 
 
 def _start(job) -> str:
-    run_id = uuid.uuid4().hex[:12]
+    """Run a crew job in the background. One at a time: two runs writing to the same
+    conversation at once would leave a trace that contradicts itself."""
+    with _lock:
+        if _state["busy"]:
+            raise HTTPException(409, "the crew is already working on a run; wait for it to finish")
+        run_id = uuid.uuid4().hex[:12]
+        _state["busy"] = run_id
     _state["runs"][run_id] = {"id": run_id, "state": "running", "steps": [], "conversation_id": None, "error": None, "started": time.time()}
     run = _state["runs"][run_id]
 
@@ -173,6 +206,8 @@ def _start(job) -> str:
         except Exception as error:
             run["state"] = "error"
             run["error"] = f"{type(error).__name__}: {error}"
+        finally:
+            _state["busy"] = None
 
     threading.Thread(target=work, daemon=True).start()
     return run_id
@@ -184,8 +219,8 @@ def _slim(step: dict) -> dict:
 
 @app.post("/api/run")
 def run(request: RunRequest):
-    if request.fail_at not in (None, "fixer", "reviewer", "outcome"):
-        raise HTTPException(400, "fail_at must be fixer, reviewer or outcome")
+    if request.fail_at not in (None, "fixer", "reviewer", "outcome", "record"):
+        raise HTTPException(400, "fail_at must be fixer, reviewer, outcome or record")
     try:
         incident = world.get_incident(request.incident_id)
     except KeyError:
@@ -200,7 +235,8 @@ def run(request: RunRequest):
         run["error_note"] = result.error
         if result.status != "failed":
             trace.finalise(meko, incident, result.conversation_id, meko.datapack_id)
-        load_summary(result.conversation_id, fresh=True, expect=len(result.steps))
+        # hold the crew (and so any resume) until every turn this run wrote is readable in Meko
+        load_summary(result.conversation_id, fresh=True, expect=len(result.steps), expect_intent=result.intent_written)
 
     return {"run_id": _start(job)}
 
@@ -209,19 +245,30 @@ def run(request: RunRequest):
 def resume(request: ResumeRequest):
     meko, llm = backends()
     summary = load_summary(request.conversation_id, fresh=True)
+    age = _seconds_since(summary.get("last_write_at"))
+    if age is not None and age < SETTLE_S:
+        # Meko makes a written turn readable a few seconds after the write. A run that died moments ago
+        # may have a turn still on its way, and resuming now would repeat that step: wait, then read again.
+        # (A run started by this server holds the crew until its turns are readable, so this matters for
+        # runs that died in another process.)
+        time.sleep(SETTLE_S - age)
+        summary = load_summary(request.conversation_id, fresh=True)
     if summary["next_step"] is None:
         raise HTTPException(409, "this workflow already finished")
     incident = world.get_incident(summary["incident"]["id"])
     prior = summary["steps"]
+    intent = summary.get("pending_intent")
 
     def job(run: dict):
         run["conversation_id"] = request.conversation_id
         run["steps"] = [_slim(s) for s in prior]
         crew = Crew(llm, meko, "meko", on_step=lambda s: run["steps"].append(_slim(s)))
-        result = crew.resume(incident, request.conversation_id, prior)
+        result = crew.resume(incident, request.conversation_id, prior, intent)
         run["status"] = result.status
-        trace.finalise(meko, incident, request.conversation_id, meko.datapack_id)
-        load_summary(request.conversation_id, fresh=True, expect=len(STEPS))
+        run["error_note"] = result.error
+        if result.status != "failed":
+            trace.finalise(meko, incident, request.conversation_id, meko.datapack_id)
+        load_summary(request.conversation_id, fresh=True, expect=len(result.steps), expect_intent=result.intent_written)
 
     return {"run_id": _start(job), "resumed_from": summary["next_step"], "steps_reused": [s["step"] for s in prior]}
 
@@ -252,6 +299,24 @@ def promote(request: ResumeRequest):
     return {"promoted": ids, "result": result}
 
 
+SETTLE_S = 0.0 if FAKE else 10.0  # Meko made turns readable about 5 s after the write in testing
+
+
+def _seconds_since(stamp) -> float | None:
+    """Age of a Meko timestamp such as '2026-12-14 16:59:46.512000+00:00', or None if there is none."""
+    from datetime import datetime, timezone
+
+    if not stamp:
+        return None
+    try:
+        when = datetime.fromisoformat(str(stamp).replace("Z", "+00:00").replace(" ", "T", 1))
+    except ValueError:
+        return None
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    return max(0.0, (datetime.now(timezone.utc) - when).total_seconds())
+
+
 @app.get("/api/runs/{run_id}")
 def run_status(run_id: str):
     run = _state["runs"].get(run_id)
@@ -262,11 +327,24 @@ def run_status(run_id: str):
 
 @app.get("/api/bench")
 def bench():
+    """The measured results: the repeated benchmark, the large-knowledge-base run and the earlier single run."""
+    import json
+
     path = config.RESULTS / "bench.json"
     if not path.exists():
         raise HTTPException(404, "no benchmark results yet; run python -m blackbox.bench")
-    import json
-    return json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8"))
+    large = config.RESULTS / "bench-large.json"
+    if large.exists():
+        data["large"] = json.loads(large.read_text(encoding="utf-8"))
+    history = []
+    for old in sorted((config.RESULTS / "history").glob("*.json")) if (config.RESULTS / "history").exists() else []:
+        past = json.loads(old.read_text(encoding="utf-8"))
+        history.append({"file": old.name, "generated_at": past.get("generated_at"), "incidents": past.get("incidents"),
+                        "arms": {m: {k: a.get(k) for k in ("runs", "tokens_per_incident", "quality", "all_four_right", "median_wall_s", "mean_wall_s")}
+                                 for m, a in past.get("arms", {}).items()}, "reduction": past.get("reduction")})
+    data["history"] = history
+    return data
 
 
 @app.get("/api/context-health")

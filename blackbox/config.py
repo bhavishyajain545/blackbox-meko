@@ -32,9 +32,12 @@ MODEL = os.environ.get("BLACKBOX_MODEL", "google/gemini-3.5-flash")
 # on-call agent quick; it applies to every agent and every benchmark arm alike.
 REASONING = os.environ.get("BLACKBOX_REASONING", "low")
 
-# US dollars per million tokens, used only to turn token counts into a cost
-# column. Set them to your model's list price; see docs/METRICS.md.
-PRICE_IN = float(os.environ.get("BLACKBOX_PRICE_IN", "0.30"))
-PRICE_OUT = float(os.environ.get("BLACKBOX_PRICE_OUT", "2.50"))
+# US dollars per million tokens, used for the cost column of the benchmark.
+# Defaults are Google's list prices for Gemini 3.5 Flash on the global endpoint (standard tier):
+# input $1.50, text output including reasoning $9.00, read on 14 Dec 2026 from
+# https://cloud.google.com/model-garden/pricing ("Gemini platform pricing"). Set them for another model.
+PRICE_IN = float(os.environ.get("BLACKBOX_PRICE_IN", "1.50"))
+PRICE_OUT = float(os.environ.get("BLACKBOX_PRICE_OUT", "9.00"))
+PRICE_SOURCE = "https://cloud.google.com/model-garden/pricing (Gemini 3.5 Flash, standard, global; read 14 Dec 2026)"
 
 RESULTS = ROOT / "results"

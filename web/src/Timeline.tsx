@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { BookOpen, Brain, ChevronDown, CircleCheck, Clock, Coins, Database, MessageSquare, Pause, Play, RotateCcw, ShieldCheck, Siren, SkipForward, UserRound, Wrench } from 'lucide-react'
+import { BookOpen, Brain, Users, ChevronDown, CircleCheck, Clock, Coins, Database, MessageSquare, Pause, Play, RotateCcw, ShieldCheck, Siren, SkipForward, UserRound, Wrench } from 'lucide-react'
 import type { Detail, Retrieval, Step } from './api'
 
 const AGENT: Record<Step['step'], { name: string; icon: any; tone: string; does: string }> = {
@@ -23,6 +23,7 @@ function headline(step: Step): string {
 function author(r: Retrieval): string {
   if (r.source === 'knowledge') return r.title ?? 'Knowledge base'
   if (r.source === 'conversation') return 'An earlier agent turn, from Meko\'s conversation store'
+  if (r.source === 'collective') return `Collective memory: approved by a person, written by ${r.author === 'blackbox_reviewer' ? 'the Reviewer agent' : r.author}`
   if (r.author === 'blackbox_reviewer') return 'Written by the Reviewer agent'
   if (r.author === 'blackbox_oncall_history') return 'On-call team history'
   return `Written by ${r.author}`
@@ -30,13 +31,13 @@ function author(r: Retrieval): string {
 
 function RetrievalRow({ r }: { r: Retrieval }) {
   const [open, setOpen] = useState(false)
-  const Icon = r.source === 'knowledge' ? BookOpen : r.source === 'memory' ? Brain : MessageSquare
+  const Icon = r.source === 'knowledge' ? BookOpen : r.source === 'memory' ? Brain : r.source === 'collective' ? Users : MessageSquare
   const state = r.used ? 'used' : r.rejected ? 'set aside' : 'not used'
   return (
-    <button onClick={() => setOpen(!open)} data-testid="retrieval" data-used={r.used}
+    <button onClick={() => setOpen(!open)} data-testid="retrieval" data-used={r.used} data-source={r.source}
       className={`w-full text-left rounded-lg border px-3 py-2 transition ${r.used ? 'border-emerald-500/40 bg-emerald-500/[0.07]' : 'border-line bg-ink/40 opacity-70 hover:opacity-100'}`}>
       <div className="flex items-center gap-2 text-xs">
-        <Icon size={14} className={r.source === 'memory' ? 'text-fuchsia-300' : 'text-cyan-300'} />
+        <Icon size={14} className={r.source === 'memory' ? 'text-fuchsia-300' : r.source === 'collective' ? 'text-amber-300' : 'text-cyan-300'} />
         <span className="font-mono text-muted">{r.ref}</span>
         <span className="truncate flex-1 text-slate-200">{author(r)}</span>
         <span className="hidden sm:block w-16 h-1.5 rounded bg-line overflow-hidden"><span className="block h-full bg-accent" style={{ width: `${Math.min(100, r.score * 100)}%` }} /></span>
@@ -106,7 +107,7 @@ function StepCard({ step, index, onPromote }: { step: Step; index: number; onPro
   )
 }
 
-export function Timeline({ detail, onResume, onPromote, canAct }: { detail: Detail; onResume: () => void; onPromote: () => void; canAct: boolean }) {
+export function Timeline({ detail, onResume, onPromote, canAct, live }: { detail: Detail; onResume: () => void; onPromote: () => void; canAct: boolean; live: boolean }) {
   const total = detail.steps.length
   const [cursor, setCursor] = useState(total)
   const [playing, setPlaying] = useState(false)
@@ -149,10 +150,14 @@ export function Timeline({ detail, onResume, onPromote, canAct }: { detail: Deta
           <div className="relative pl-12" data-testid="interrupted">
             <div className="rounded-2xl border border-rose-500/40 bg-rose-500/[0.08] p-4">
               <h3 className="font-semibold text-rose-200">The workflow stopped before the {detail.next_step} step</h3>
-              <p className="mt-1 text-sm text-slate-300">The finished steps above are stored in Meko. Resuming reads them back and continues from the {detail.next_step} step, without repeating or re-paying for the earlier ones.</p>
-              {canAct
-                ? <button onClick={onResume} data-testid="resume" className="mt-3 flex items-center gap-1.5 rounded-lg bg-rose-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-rose-400"><Play size={15} /> Resume from trace</button>
-                : <p className="mt-2 text-xs text-muted">Resume is available in the live app; this is a recorded copy.</p>}
+              {detail.pending_intent
+                ? <p className="mt-1 text-sm text-slate-300" data-testid="pending-intent">The crew had announced it was about to apply <span className="font-mono">{detail.pending_intent.action}</span>, and stopped before recording the result. That announcement is stored in Meko with an idempotency key. Resuming sends the same key again, so an executor that honours the key recognises the repeat instead of acting twice.</p>
+                : <p className="mt-1 text-sm text-slate-300">The finished steps above are stored in Meko. Resuming reads them back and continues from the {detail.next_step} step, without repeating or re-paying for the earlier ones.</p>}
+              {!live
+                ? <p className="mt-2 text-xs text-muted">Resume is available in the live app; this is a recorded copy.</p>
+                : canAct
+                  ? <button onClick={onResume} data-testid="resume" className="mt-3 flex items-center gap-1.5 rounded-lg bg-rose-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-rose-400"><Play size={15} /> Resume from trace</button>
+                  : <p className="mt-2 text-xs text-orange-300" data-testid="resume-busy">The crew is working; progress is shown on the left.</p>}
             </div>
           </div>
         )}

@@ -84,6 +84,7 @@ class FakeMeko:
         out = {k: conversation[k] for k in ("id", "agent_id", "title")}
         out["metadata"] = str(conversation["metadata"])  # the real service returns a Python-style string here
         out["message_count"] = len(conversation["messages"])
+        out["updated_at"] = "2026-01-01 00:00:00+00:00"
         if include_messages:
             out["messages"] = [dict(m) for m in conversation["messages"]]
         return out
@@ -107,13 +108,16 @@ class FakeMeko:
         self.memories.append(memory)
         return {"results": [{"id": memory["id"], "memory": text, "event": "ADD"}]}
 
-    def _memory_search(self, query, conversation_id, limit=5, **_):
-        scored = sorted(({**m, "score": round(_overlap(query, m["memory"]), 3)} for m in self.memories), key=lambda m: -m["score"])
+    def _memory_search(self, query, conversation_id, limit=5, run_id=None, **_):
+        pool = [m for m in self.memories if run_id is None or m.get("run_id") == run_id]
+        scored = sorted(({**m, "score": round(_overlap(query, m["memory"]), 3)} for m in pool), key=lambda m: -m["score"])
         return {"results": [m for m in scored if m["score"] >= 0.2][:limit]}
 
     def _context_search(self, query, conversation_id, limit=5, **_):
         memory = sorted(({**m, "score": round(_overlap(query, m["memory"]), 3)} for m in self.memories), key=lambda m: -m["score"])[:limit]
-        kb = sorted(({**c, "rerank_score": round(_overlap(query, c["chunk_text"]), 3)} for c in self.chunks), key=lambda c: -c["rerank_score"])
+        # As observed on the real service: a promoted memory is not returned here, only by knowledgebase_search.
+        documents = [c for c in self.chunks if (c.get("metadata_filters") or {}).get("source") != "memory"]
+        kb = sorted(({**c, "rerank_score": round(_overlap(query, c["chunk_text"]), 3)} for c in documents), key=lambda c: -c["rerank_score"])
         kb = [c for c in kb if c["rerank_score"] > 0.1][:limit]
         best = max([m["score"] for m in memory] + [c["rerank_score"] for c in kb] + [0])
         return {"results": {"knowledge_base": kb, "memory": memory, "conversation": {"hits": [], "thread": []}},
@@ -123,8 +127,15 @@ class FakeMeko:
         moved = [m for m in self.memories if m["id"] in memory_ids]
         self.memories = [m for m in self.memories if m["id"] not in memory_ids]
         for memory in moved:  # promotion is one-way: the memory leaves private memory and joins shared knowledge
-            self.chunks.append({"id": memory["id"], "chunk_text": f"Section: Collective memory\n\n{memory['memory']}", "document_id": "collective"})
+            self.chunks.append({"id": str(uuid.uuid4()), "chunk_text": memory["memory"], "document_id": "collective",
+                                "metadata_filters": {"source": "memory", "agent_id": memory["agent_id"], "memory_id": memory["id"]}})
         return {"inserted_ids": [m["id"] for m in moved], "updated_ids": [], "not_found_ids": [i for i in memory_ids if i not in {m["id"] for m in moved}]}
+
+    def _knowledgebase_search(self, query, conversation_id, datapack_id=None, limit=5, **_):
+        scored = sorted(({**c, "metadata_filters": c.get("metadata_filters", {}), "rerank_score": round(_overlap(query, c["chunk_text"]), 3)}
+                         for c in self.chunks), key=lambda c: -c["rerank_score"])
+        rows = [c for c in scored if c["rerank_score"] > 0.1][:limit]
+        return {"results": rows, "count": len(rows)}
 
     def _track_token_usage(self, conversation_id, name, **usage):
         self.token_usage.append({"conversation_id": conversation_id, "name": name, **usage})
@@ -143,7 +154,8 @@ class FakeMeko:
     def _datapack_describe(self, **_):
         return {"datapack_id": self.datapack_id, "datapack_name": "fake", "memory_count": len(self.memories),
                 "knowledge_base_file_count": len({c["document_id"] for c in self.chunks}), "knowledge_chunk_count": len(self.chunks),
-                "collective_memory_count": 0, "learnings_count": len(self.memories)}
+                "collective_memory_count": sum(1 for c in self.chunks if (c.get("metadata_filters") or {}).get("source") == "memory"),
+                "learnings_count": len(self.memories)}
 
     def _selflearning_status(self, **_):
         return {"datapack_id": self.datapack_id, "quality": {"pct": 100, "searches": 0, "high": 0}, "todos": []}

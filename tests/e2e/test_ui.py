@@ -124,6 +124,27 @@ def test_a_person_promotes_a_lesson(page):
     assert page.get_by_test_id("promote").count() == 0
 
 
+def test_a_promoted_lesson_is_shown_as_collective_memory_on_the_next_run(page):
+    run(page, "INC-203")  # the same failure again, after its lesson was promoted
+    detail = page.get_by_test_id("detail")
+    detail.get_by_test_id("step-outcome").wait_for(timeout=30_000)
+    shared = detail.get_by_test_id("step-reviewer").locator('[data-testid=retrieval][data-source=collective]')
+    assert shared.count() >= 1
+    assert "Collective memory: approved by a person, written by the Reviewer agent" in shared.first.inner_text()
+
+
+def test_crash_after_the_fix_is_applied_resumes_with_the_same_key(page):
+    run(page, "INC-207", "record")
+    detail = page.get_by_test_id("detail")
+    detail.get_by_test_id("pending-intent").wait_for()
+    assert "restart_service" in detail.get_by_test_id("pending-intent").inner_text()
+    assert detail.get_by_test_id("step-reviewer").count() == 1 and detail.get_by_test_id("step-outcome").count() == 0
+    page.get_by_test_id("resume").click()
+    detail.get_by_test_id("step-outcome").wait_for(timeout=30_000)
+    assert detail.get_by_test_id("status").first.inner_text() == "Fixed by the crew"
+    assert detail.get_by_test_id("resumed-badge").count() == 1  # only the outcome ran after the resume
+
+
 def test_a_slow_answer_for_another_decision_does_not_replace_the_one_on_screen(page, base_url):
     """Regression: pick decision A, whose answer is slow, then B. A's late answer must not replace B."""
     listing = httpx.get(base_url + "/api/incidents").json()["incidents"]
