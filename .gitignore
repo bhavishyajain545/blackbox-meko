@@ -16,3 +16,4 @@ demo/out/*.zip
 
 results/*.partial.json
 demo/out/*-upload.mp4
+drafts/

@@ -178,6 +178,16 @@ read-only copy of the UI that reads those files. That copy is what is hosted
 as the demo link; it is labelled "Recorded from Meko" and its Run and Resume
 controls are absent.
 
+### Operational tracing with Sentry (optional)
+
+Meko holds the decision trace: what each agent knew and why it decided. `blackbox/observe.py` can also send
+the operational trace to Sentry Agent Tracing: one trace per incident run, a span per agent, per model call
+(with token usage) and per tool call, including every call to Meko, tied to the Meko conversation id.
+It is off unless `SENTRY_DSN` is set in `.env` (`pip install "sentry-sdk>=3.0"`), and it is only wired into
+the server, so the benchmark's timings are not affected. To keep such runs out of the demo datapack, seed a
+separate one (`python -m blackbox.seed --name blackbox-sentry`) and start that server with its
+`MEKO_DATAPACK_ID`.
+
 ## How it is built
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the diagram and the reasoning. In short:
