@@ -22,7 +22,8 @@ Built for [ContextCon: Remember Everything](https://www.hackerearth.com/challeng
 theme 7, **Best auditability: Show Your Work**. The token benchmark follows the
 method of theme 8.
 
-- Demo video: https://bhavishyajain545.github.io/blackbox-meko/video.html (3:35; the file is also in `demo/out/`)
+- Demo video (4 min 23 s): https://youtu.be/ov98FK7Ko_g (also on https://bhavishyajain545.github.io/blackbox-meko/video.html;
+  the file is `demo/out/blackbox-demo.mp4`)
 - Presentation: [docs/Blackbox-ContextCon.pdf](docs/Blackbox-ContextCon.pdf)
 - Read-only hosted copy of the UI (recorded from Meko): https://bhavishyajain545.github.io/blackbox-meko/
 
