@@ -1,12 +1,12 @@
 {
  "incidents": [
   {
-   "conversation_id": "5952444ade8946028fa604c29801c702",
+   "conversation_id": "c943e8c859bc409a81d35212dbe24a56",
    "incident": {
-    "id": "INC-210",
-    "time_utc": "2026-12-14T09:01:00Z",
+    "id": "INC-213",
+    "time_utc": "2026-12-21T06:02:00Z",
     "service": "auth-service",
-    "alert": "Sign-in is failing for all customers since 09:00 UTC."
+    "alert": "Sign-in is failing for all customers since 06:00 UTC. API clients report a certificate error."
    },
    "status": "approved",
    "decisions": {
@@ -15,34 +15,35 @@
     "action": "rotate_certificate",
     "verdict": "approve"
    },
-   "tokens": 6351,
-   "latency_ms": 39825,
+   "tokens": 6804,
+   "latency_ms": 34034,
    "steps_done": 4,
    "next_step": null,
-   "started_at": "2026-12-14T06:29:35.282Z"
+   "started_at": "2026-12-14T18:23:22.523Z"
   },
   {
-   "conversation_id": "8f336e4859a94a85851a99f17c947a8a",
+   "conversation_id": "0e5067489c87414fa53f91606e4e7ead",
    "incident": {
-    "id": "INC-206",
-    "time_utc": "2026-12-08T12:10:00Z",
-    "service": "search-indexer",
-    "alert": "Search returns no results for products that exist. Indexing throughput is zero."
+    "id": "INC-214",
+    "time_utc": "2026-12-22T11:30:00Z",
+    "service": "notifications",
+    "alert": "notifications queue depth 61,000 and rising during the holiday campaign send. Order confirmation emails are 19 minutes late."
    },
-   "status": "interrupted",
+   "status": "approved",
    "decisions": {
     "severity": "SEV2",
-    "root_cause": "index_corruption",
-    "action": "rebuild_index"
+    "root_cause": "queue_backlog",
+    "action": "scale_out_workers",
+    "verdict": "approve"
    },
-   "tokens": 3837,
-   "latency_ms": 13606,
-   "steps_done": 2,
-   "next_step": "reviewer",
-   "started_at": "2026-12-14T06:22:45.877Z"
+   "tokens": 6891,
+   "latency_ms": 34006,
+   "steps_done": 4,
+   "next_step": null,
+   "started_at": "2026-12-14T17:08:29.362Z"
   },
   {
-   "conversation_id": "fdd3567badc3473fba0c363d2a38665f",
+   "conversation_id": "841d2e009ffc450487a9cb551b142ca2",
    "incident": {
     "id": "INC-212",
     "time_utc": "2026-12-19T22:40:00Z",
@@ -56,14 +57,14 @@
     "action": "rollback_deploy",
     "verdict": "approve"
    },
-   "tokens": 6774,
-   "latency_ms": 15076,
+   "tokens": 6757,
+   "latency_ms": 13473,
    "steps_done": 4,
    "next_step": null,
-   "started_at": "2026-12-14T06:11:56.331Z"
+   "started_at": "2026-12-14T16:59:29.443Z"
   },
   {
-   "conversation_id": "29d3c9e29ba04a8aaeb461605a6e90ad",
+   "conversation_id": "bc17d2944943464f973c45973cd45950",
    "incident": {
     "id": "INC-211",
     "time_utc": "2026-12-15T17:20:00Z",
@@ -77,14 +78,14 @@
     "action": "enable_request_coalescing",
     "verdict": "approve"
    },
-   "tokens": 6281,
-   "latency_ms": 12945,
+   "tokens": 6350,
+   "latency_ms": 48376,
    "steps_done": 4,
    "next_step": null,
-   "started_at": "2026-12-14T06:09:42.014Z"
+   "started_at": "2026-12-14T16:57:59.573Z"
   },
   {
-   "conversation_id": "896b3aa3e2524435a6a8bb183790e32e",
+   "conversation_id": "2c5a6ff8c887481eb710991776da812f",
    "incident": {
     "id": "INC-210",
     "time_utc": "2026-12-14T09:01:00Z",
@@ -98,14 +99,14 @@
     "action": "rotate_certificate",
     "verdict": "approve"
    },
-   "tokens": 5938,
-   "latency_ms": 14497,
+   "tokens": 5712,
+   "latency_ms": 14391,
    "steps_done": 4,
    "next_step": null,
-   "started_at": "2026-12-14T06:08:54.016Z"
+   "started_at": "2026-12-14T16:56:59.699Z"
   },
   {
-   "conversation_id": "4c2fc8a237cd4d38b4fbd86c1f3db7c4",
+   "conversation_id": "566c1eb34bd44a03981a1edccccdc958",
    "incident": {
     "id": "INC-209",
     "time_utc": "2026-12-13T02:15:00Z",
@@ -119,14 +120,14 @@
     "action": "enable_psp_fallback",
     "verdict": "approve"
    },
-   "tokens": 6069,
-   "latency_ms": 17319,
+   "tokens": 6295,
+   "latency_ms": 17531,
    "steps_done": 4,
    "next_step": null,
-   "started_at": "2026-12-14T06:07:37.417Z"
+   "started_at": "2026-12-14T16:55:48.651Z"
   },
   {
-   "conversation_id": "4f2a85a0159b4ddcbcce66b1d633b6ae",
+   "conversation_id": "639284bdee2945e386df9f0264391ab8",
    "incident": {
     "id": "INC-208",
     "time_utc": "2026-12-12T21:30:00Z",
@@ -140,14 +141,14 @@
     "action": "raise_redis_pool",
     "verdict": "escalate"
    },
-   "tokens": 8685,
-   "latency_ms": 22389,
+   "tokens": 7912,
+   "latency_ms": 23822,
    "steps_done": 4,
    "next_step": null,
-   "started_at": "2026-12-14T06:06:38.736Z"
+   "started_at": "2026-12-14T16:54:54.269Z"
   },
   {
-   "conversation_id": "0e869fbb357d4f75b834ffac81b45516",
+   "conversation_id": "ccb16e452fd745f8b3280723c5da02b2",
    "incident": {
     "id": "INC-207",
     "time_utc": "2026-12-09T06:45:00Z",
@@ -161,14 +162,14 @@
     "action": "restart_service",
     "verdict": "approve"
    },
-   "tokens": 6076,
-   "latency_ms": 10794,
+   "tokens": 6341,
+   "latency_ms": 12323,
    "steps_done": 4,
    "next_step": null,
-   "started_at": "2026-12-14T06:05:50.206Z"
+   "started_at": "2026-12-14T16:54:15.978Z"
   },
   {
-   "conversation_id": "d51b33ee786d4755a6183340ed402ea5",
+   "conversation_id": "dc2d4ff0f8374f118fccb52246ccbca6",
    "incident": {
     "id": "INC-206",
     "time_utc": "2026-12-08T12:10:00Z",
@@ -182,14 +183,14 @@
     "action": "rebuild_index",
     "verdict": "approve"
    },
-   "tokens": 5521,
-   "latency_ms": 15204,
+   "tokens": 5604,
+   "latency_ms": 14118,
    "steps_done": 4,
    "next_step": null,
-   "started_at": "2026-12-14T06:05:05.126Z"
+   "started_at": "2026-12-14T16:52:56.892Z"
   },
   {
-   "conversation_id": "69d3ac40cfca4f8e9a876780938ec87d",
+   "conversation_id": "f1d492213f8b496897c35d9610a9e91c",
    "incident": {
     "id": "INC-205",
     "time_utc": "2026-12-07T08:30:00Z",
@@ -203,14 +204,14 @@
     "action": "throttle_sync",
     "verdict": "approve"
    },
-   "tokens": 5739,
-   "latency_ms": 12827,
+   "tokens": 5746,
+   "latency_ms": 11359,
    "steps_done": 4,
    "next_step": null,
-   "started_at": "2026-12-14T06:04:24.237Z"
+   "started_at": "2026-12-14T16:51:28.482Z"
   },
   {
-   "conversation_id": "b6bf3ca7f2a046ed9a6c2690bfa45bd8",
+   "conversation_id": "8fd54ae3c3c14c23ace14a79b53fee1d",
    "incident": {
     "id": "INC-204",
     "time_utc": "2026-12-05T20:05:00Z",
@@ -224,14 +225,14 @@
     "action": "rollback_deploy",
     "verdict": "escalate"
    },
-   "tokens": 6979,
-   "latency_ms": 38746,
+   "tokens": 6511,
+   "latency_ms": 13559,
    "steps_done": 4,
    "next_step": null,
-   "started_at": "2026-12-14T06:03:00.953Z"
+   "started_at": "2026-12-14T16:49:53.389Z"
   },
   {
-   "conversation_id": "138ca050aac546779456783c278a5b86",
+   "conversation_id": "b9307a983587421fa8fa41defdd23f6c",
    "incident": {
     "id": "INC-203",
     "time_utc": "2026-12-02T03:22:00Z",
@@ -245,14 +246,14 @@
     "action": "failover_replica",
     "verdict": "approve"
    },
-   "tokens": 6930,
-   "latency_ms": 75566,
+   "tokens": 6603,
+   "latency_ms": 12840,
    "steps_done": 4,
    "next_step": null,
-   "started_at": "2026-12-14T06:01:07.122Z"
+   "started_at": "2026-12-14T16:49:11.49Z"
   },
   {
-   "conversation_id": "d27a436dccbf4e09b9ca06ce79b19a56",
+   "conversation_id": "e8188d0ca4f344eda0141789509654c4",
    "incident": {
     "id": "INC-202",
     "time_utc": "2026-12-01T15:40:00Z",
@@ -266,14 +267,14 @@
     "action": "scale_out_workers",
     "verdict": "approve"
    },
-   "tokens": 7707,
-   "latency_ms": 12647,
+   "tokens": 5455,
+   "latency_ms": 11703,
    "steps_done": 4,
    "next_step": null,
-   "started_at": "2026-12-14T06:00:25.643Z"
+   "started_at": "2026-12-14T16:48:17.482Z"
   },
   {
-   "conversation_id": "1ff4fc8328684c0192a5542269595bd4",
+   "conversation_id": "6cebeb7a07ad4703b44377d6a53b2538",
    "incident": {
     "id": "INC-201",
     "time_utc": "2026-12-01T10:14:00Z",
@@ -287,12 +288,12 @@
     "action": "raise_redis_pool",
     "verdict": "approve"
    },
-   "tokens": 8627,
-   "latency_ms": 14062,
+   "tokens": 7308,
+   "latency_ms": 15509,
    "steps_done": 4,
    "next_step": null,
-   "started_at": "2026-12-14T05:59:45.387Z"
+   "started_at": "2026-12-14T16:45:43.629Z"
   }
  ],
- "datapack_id": "c13f8a8a-4bf8-4b08-89a6-8a3d98efa07a"
+ "datapack_id": "e483c133-128e-4f21-bda7-034d7e4c1250"
 }
