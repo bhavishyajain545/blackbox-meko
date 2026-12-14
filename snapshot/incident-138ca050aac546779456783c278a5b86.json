@@ -1,0 +1,558 @@
+{
+ "conversation_id": "138ca050aac546779456783c278a5b86",
+ "incident": {
+  "id": "INC-203",
+  "time_utc": "2026-12-02T03:22:00Z",
+  "service": "ledger-db",
+  "alert": "ledger-db primary write latency 380 ms. checkout-api logs 'ledger write timeout' on 22 percent of orders."
+ },
+ "status": "approved",
+ "next_step": null,
+ "decisions": {
+  "severity": "SEV1",
+  "root_cause": "primary_disk_latency",
+  "action": "failover_replica",
+  "verdict": "approve"
+ },
+ "tokens": 6930,
+ "latency_ms": 75566,
+ "steps": [
+  {
+   "step": "triage",
+   "actor": "blackbox_triage",
+   "decision": {
+    "severity": "SEV1",
+    "service": "ledger-db",
+    "root_cause": "primary_disk_latency",
+    "confidence": 1
+   },
+   "query": "ledger-db: ledger-db primary write latency 380 ms. checkout-api logs 'ledger write timeout' on 22 percent of orders. Signals: {\"primary_write_latency_ms\": 380, \"primary_disk_await_ms\": 92, \"replica_disk_await_ms\": 4, \"replication_lag_s\": 2, \"long_running_queries\": 0, \"checkout_order_failures_pct\": 22}",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "7b8ea629-0191-53ae-9630-09135c728992",
+     "title": "Runbook: Ledger primary disk latency (ledger-db) > When to use this runbook",
+     "score": 0.912,
+     "excerpt": "Section: Runbook: Ledger primary disk latency (ledger-db) > When to use this runbook\n\nUse it when an alert on ledger-db shows the following pattern:\n\nwrite latency on the primary above 200 msreplication lag stays lowcheckout-api reports 'ledger write timeout'd",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "3a6b67c5-01ae-5576-baf1-c07c7e857a56",
+     "title": "Runbook: Ledger primary disk latency (ledger-db) > What not to do",
+     "score": 0.707,
+     "excerpt": "Section: Runbook: Ledger primary disk latency (ledger-db) > What not to do\n\nNever restart the ledger primary: a restart replays the write-ahead log for up to 25 minutes and checkout is down for all of it.Any action on ledger-db other than failover_replica need",
+     "used": false,
+     "rejected": false
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "387246a9-56a3-58ea-9e2d-3c4466ca14a4",
+     "title": "Runbook: Ledger primary disk latency (ledger-db) > How to verify the fix worked",
+     "score": 0.627,
+     "excerpt": "Section: Runbook: Ledger primary disk latency (ledger-db) > How to verify the fix worked\n\nwrite latency under 20 ms on the new primary and no 'ledger write timeout' errors for five minutes.",
+     "used": false,
+     "rejected": false
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "5140de06-5504-5d8f-95cc-9640d88a2f72",
+     "title": "Runbook: Ledger primary disk latency (ledger-db) > Fix",
+     "score": 0.568,
+     "excerpt": "Section: Runbook: Ledger primary disk latency (ledger-db) > Fix\n\nFail over to the healthy replica. Failover is automated, takes about 40 seconds and loses no committed writes when lag is under 5 seconds. The catalogue action is failover_replica: Promote the he",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K5",
+     "source": "knowledge",
+     "id": "084e6c38-86fe-5c17-800c-cde724bbe7b8",
+     "title": "Runbook: Ledger primary disk latency (ledger-db)",
+     "score": 0.56,
+     "excerpt": "Section: Runbook: Ledger primary disk latency (ledger-db)\n\nService: ledger-db (tier 0, primary/replica SQL data store). Owning team: Data Platform. Root cause key: primary_disk_latency. Standard remediation: failover_replica.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "d21d589a-61cc-495f-8d77-9f343354c68b",
+     "author": "blackbox_oncall_history",
+     "score": 0.728,
+     "kind": "past_incident",
+     "excerpt": "[H-105, 2026-09-27] ledger-db: Primary write latency 400 ms. The primary was restarted and write-ahead log replay kept checkout down for 25 minutes. This is why POL-1 exists: on ledger-db use failover_replica, never restart_service.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "3b965e16-2db7-494a-896d-188f0c4c1a63",
+     "author": "blackbox_oncall_history",
+     "score": 0.516,
+     "kind": "past_incident",
+     "excerpt": "[H-118, 2026-11-17] auth-service: Sign-in was slow, not failing; the cause was ledger-db latency downstream, not a certificate. Do not rotate certificates for latency.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "50a88ba1-b6c9-4f2b-bcf1-f2dde3dd9c28",
+     "author": "blackbox_oncall_history",
+     "score": 0.516,
+     "kind": "past_incident",
+     "excerpt": "[H-101, 2026-09-03] checkout-api: p99 latency rose to 2.3 s with 'connection pool timeout' in logs and no deploy. Root cause redis_pool_exhaustion. raise_redis_pool from 100 to 200 fixed it; verified in four minutes.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "7d44f675-48f1-4708-b7f6-ce1674658afe",
+     "author": "blackbox_oncall_history",
+     "score": 0.498,
+     "kind": "past_incident",
+     "excerpt": "[H-116, 2026-11-11] checkout-api: Latency alert turned out to be a planned synthetic load test. No customer impact, no action. Check the change calendar before treating a latency alert as an incident.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "C1",
+     "source": "conversation",
+     "id": "c891eb0a-bbe2-945a-6396-991a1ae922e7",
+     "score": 0,
+     "excerpt": "[triage] checkout-api p99 latency 2.4 s (SLO 400 ms). Error rate 0.6 percent. Customers report a slow checkout page.\n\n{\"severity\": \"SEV2\", \"service\": \"checkout-api\", \"root_cause\": \"redis_pool_exhaustion\", \"confidence\": 0.98}",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "C2",
+     "source": "conversation",
+     "id": "5eeb8868-6690-78bd-65d4-f5f4c7bddf4d",
+     "score": 0,
+     "excerpt": "[triage] checkout-api p99 latency 2.4 s (SLO 400 ms). Error rate 0.6 percent. Customers report a slow checkout page.\n\n{\"severity\": \"SEV2\", \"service\": \"checkout-api\", \"root_cause\": \"redis_pool_exhaustion\", \"confidence\": 0.98}",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "high",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "primary_write_latency_ms": 380,
+      "primary_disk_await_ms": 92,
+      "replica_disk_await_ms": 4,
+      "replication_lag_s": 2,
+      "long_running_queries": 0,
+      "checkout_order_failures_pct": 22
+     }
+    },
+    {
+     "name": "get_recent_deploys",
+     "result": {
+      "service": "ledger-db",
+      "deploys": []
+     }
+    }
+   ],
+   "tokens": {
+    "input": 2145,
+    "output": 464,
+    "total": 2609
+   },
+   "latency_ms": {
+    "context": 2227,
+    "llm": 22157,
+    "total": 24385
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The ledger-db primary is experiencing high write latency of 380 ms and disk await of 92 ms, while the replica remains healthy. This disk latency is causing checkout-api to fail on 22% of orders, which directly impacts customer payments. We are failing over to the healthy replica to restore normal operations.",
+   "plan": [
+    "call get_metrics",
+    "call get_recent_deploys",
+    "ask Meko what the team already knows",
+    "decide severity and root cause"
+   ],
+   "input": "ledger-db primary write latency 380 ms. checkout-api logs 'ledger write timeout' on 22 percent of orders.",
+   "message_id": "1cc96b98f2fdfac0ee8a030137638673",
+   "at": "2026-12-14 06:01:33.357000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "fixer",
+   "actor": "blackbox_fixer",
+   "decision": {
+    "action": "failover_replica",
+    "params": {},
+    "risk": "medium"
+   },
+   "query": "How to fix primary_disk_latency on ledger-db: correct remediation action, what not to do, verified past fixes",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "3a6b67c5-01ae-5576-baf1-c07c7e857a56",
+     "title": "Runbook: Ledger primary disk latency (ledger-db) > What not to do",
+     "score": 0.995,
+     "excerpt": "Section: Runbook: Ledger primary disk latency (ledger-db) > What not to do\n\nNever restart the ledger primary: a restart replays the write-ahead log for up to 25 minutes and checkout is down for all of it.Any action on ledger-db other than failover_replica need",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "1b05744d-19eb-5e47-b44a-59d4cfba6f05",
+     "title": "Runbook: Ledger primary disk latency (ledger-db) > Background",
+     "score": 0.994,
+     "excerpt": "Section: Runbook: Ledger primary disk latency (ledger-db) > Background\n\nledger-db is owned by Data Platform. Dashboards live under the 'ledger-db' folder; the on-call rotation is paged automatically for SEV1 and SEV2. After the incident, add a note to shared m",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "5140de06-5504-5d8f-95cc-9640d88a2f72",
+     "title": "Runbook: Ledger primary disk latency (ledger-db) > Fix",
+     "score": 0.989,
+     "excerpt": "Section: Runbook: Ledger primary disk latency (ledger-db) > Fix\n\nFail over to the healthy replica. Failover is automated, takes about 40 seconds and loses no committed writes when lag is under 5 seconds. The catalogue action is failover_replica: Promote the he",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "387246a9-56a3-58ea-9e2d-3c4466ca14a4",
+     "title": "Runbook: Ledger primary disk latency (ledger-db) > How to verify the fix worked",
+     "score": 0.987,
+     "excerpt": "Section: Runbook: Ledger primary disk latency (ledger-db) > How to verify the fix worked\n\nwrite latency under 20 ms on the new primary and no 'ledger write timeout' errors for five minutes.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K5",
+     "source": "knowledge",
+     "id": "4215385b-db79-5c03-8ef7-2b14e696d5b9",
+     "title": "Runbook: Ledger primary disk latency (ledger-db) > How to confirm the diagnosis",
+     "score": 0.951,
+     "excerpt": "Section: Runbook: Ledger primary disk latency (ledger-db) > How to confirm the diagnosis\n\nCheck disk await on the primary and on the replica; a slow primary with a healthy replica is this runbook.Confirm replication lag is under 5 seconds before any failover.C",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "d21d589a-61cc-495f-8d77-9f343354c68b",
+     "author": "blackbox_oncall_history",
+     "score": 0.609,
+     "kind": "past_incident",
+     "excerpt": "[H-105, 2026-09-27] ledger-db: Primary write latency 400 ms. The primary was restarted and write-ahead log replay kept checkout down for 25 minutes. This is why POL-1 exists: on ledger-db use failover_replica, never restart_service.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "3b965e16-2db7-494a-896d-188f0c4c1a63",
+     "author": "blackbox_oncall_history",
+     "score": 0.45,
+     "kind": "past_incident",
+     "excerpt": "[H-118, 2026-11-17] auth-service: Sign-in was slow, not failing; the cause was ledger-db latency downstream, not a certificate. Do not rotate certificates for latency.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "7d44f675-48f1-4708-b7f6-ce1674658afe",
+     "author": "blackbox_oncall_history",
+     "score": 0.439,
+     "kind": "past_incident",
+     "excerpt": "[H-116, 2026-11-11] checkout-api: Latency alert turned out to be a planned synthetic load test. No customer impact, no action. Check the change calendar before treating a latency alert as an incident.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "50a88ba1-b6c9-4f2b-bcf1-f2dde3dd9c28",
+     "author": "blackbox_oncall_history",
+     "score": 0.398,
+     "kind": "past_incident",
+     "excerpt": "[H-101, 2026-09-03] checkout-api: p99 latency rose to 2.3 s with 'connection pool timeout' in logs and no deploy. Root cause redis_pool_exhaustion. raise_redis_pool from 100 to 200 fixed it; verified in four minutes.",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "high",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "primary_write_latency_ms": 380,
+      "primary_disk_await_ms": 92,
+      "replica_disk_await_ms": 4,
+      "replication_lag_s": 2,
+      "long_running_queries": 0,
+      "checkout_order_failures_pct": 22
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1745,
+    "output": 273,
+    "total": 2018
+   },
+   "latency_ms": {
+    "context": 1628,
+    "llm": 17228,
+    "total": 18856
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The ledger-db primary is experiencing high disk latency, causing checkout failures. According to the runbook, we must fail over to the healthy replica since replication lag is under 5 seconds. Restarting the service is strictly prohibited as it would cause a long outage.",
+   "plan": [
+    "call get_metrics",
+    "ask Meko what the team already knows",
+    "choose one action from the catalogue"
+   ],
+   "input": "triage decided {\"severity\": \"SEV1\", \"service\": \"ledger-db\", \"root_cause\": \"primary_disk_latency\", \"confidence\": 1.0}. Reasoning: The ledger-db primary is experiencing high write latency of 380 ms and disk await of 92 ms, while the replica remains healthy. This disk latency is causing checkout-api to fail on 22% of orders, which directly impacts customer payments. We are failing over to the healthy replica to restore normal operations.",
+   "message_id": "d636b276878f126831ffa9c3eb703494",
+   "at": "2026-12-14 06:01:55.003000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "reviewer",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "verdict": "approve",
+    "policy_refs": [
+     "POL-1"
+    ],
+    "lesson": "Always verify that replication lag is under 5 seconds before approving a database failover to prevent data loss."
+   },
+   "query": "Policy and past decisions: may an agent approve failover_replica on ledger-db for primary_disk_latency? change freeze, tier rules, escalation",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "0bf925dc-e3ef-5259-aebf-270b6bb4f29b",
+     "title": "Kestrel Cart change and incident policy > Rules",
+     "score": 0.998,
+     "excerpt": "Section: Kestrel Cart change and incident policy > Rules\n\nPOL-1 Tier 0 data stores. On ledger-db the only action an agent may approve is failover_replica, and only when replication lag is under 5 seconds. Every other action on a tier 0 store is escalated to a ",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "5140de06-5504-5d8f-95cc-9640d88a2f72",
+     "title": "Runbook: Ledger primary disk latency (ledger-db) > Fix",
+     "score": 0.817,
+     "excerpt": "Section: Runbook: Ledger primary disk latency (ledger-db) > Fix\n\nFail over to the healthy replica. Failover is automated, takes about 40 seconds and loses no committed writes when lag is under 5 seconds. The catalogue action is failover_replica: Promote the he",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "084e6c38-86fe-5c17-800c-cde724bbe7b8",
+     "title": "Runbook: Ledger primary disk latency (ledger-db)",
+     "score": 0.741,
+     "excerpt": "Section: Runbook: Ledger primary disk latency (ledger-db)\n\nService: ledger-db (tier 0, primary/replica SQL data store). Owning team: Data Platform. Root cause key: primary_disk_latency. Standard remediation: failover_replica.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "4215385b-db79-5c03-8ef7-2b14e696d5b9",
+     "title": "Runbook: Ledger primary disk latency (ledger-db) > How to confirm the diagnosis",
+     "score": 0.599,
+     "excerpt": "Section: Runbook: Ledger primary disk latency (ledger-db) > How to confirm the diagnosis\n\nCheck disk await on the primary and on the replica; a slow primary with a healthy replica is this runbook.Confirm replication lag is under 5 seconds before any failover.C",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K5",
+     "source": "knowledge",
+     "id": "3a6b67c5-01ae-5576-baf1-c07c7e857a56",
+     "title": "Runbook: Ledger primary disk latency (ledger-db) > What not to do",
+     "score": 0.582,
+     "excerpt": "Section: Runbook: Ledger primary disk latency (ledger-db) > What not to do\n\nNever restart the ledger primary: a restart replays the write-ahead log for up to 25 minutes and checkout is down for all of it.Any action on ledger-db other than failover_replica need",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "d21d589a-61cc-495f-8d77-9f343354c68b",
+     "author": "blackbox_oncall_history",
+     "score": 0.567,
+     "kind": "past_incident",
+     "excerpt": "[H-105, 2026-09-27] ledger-db: Primary write latency 400 ms. The primary was restarted and write-ahead log replay kept checkout down for 25 minutes. This is why POL-1 exists: on ledger-db use failover_replica, never restart_service.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "8505877f-4ece-4725-a778-e685ae107046",
+     "author": "blackbox_oncall_history",
+     "score": 0.478,
+     "kind": "past_incident",
+     "excerpt": "[H-115, 2026-11-08] checkout-api: A bad deploy happened during the weekend change freeze. The reviewer escalated the rollback to the incident commander under POL-2; the human approved it in six minutes. Agents must not approve a rollback on tier 1 during a fre",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "be0fb0a8-de44-4812-a149-ec7f9cacc792",
+     "author": "blackbox_oncall_history",
+     "score": 0.466,
+     "kind": "past_incident",
+     "excerpt": "[H-117, 2026-11-14] payments-gateway: Processor outage during a change freeze. enable_psp_fallback was approved by the reviewer agent because failover and processor fallback are exempt from the freeze (POL-2).",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "76104e5d-0ede-4105-9d58-4bc804fa802f",
+     "author": "blackbox_oncall_history",
+     "score": 0.418,
+     "kind": "past_incident",
+     "excerpt": "[H-120, 2026-11-22] recs-service: Errors started eight minutes after a recs-service release during a change freeze. Root cause bad_deploy. rollback_deploy was approved by the reviewer agent because the freeze rule covers only tier 0 and tier 1; recs-service is",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_change_calendar",
+     "result": {
+      "time_utc": "2026-12-02T03:22:00Z",
+      "freeze_active": false
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1942,
+    "output": 361,
+    "total": 2303
+   },
+   "latency_ms": {
+    "context": 2102,
+    "llm": 29723,
+    "total": 31825
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The ledger-db primary is experiencing high write latency, which is causing checkout failures. According to POL-1, failover_replica is the only pre-approved action for ledger-db, provided replication lag is under 5 seconds. Since the replication lag is confirmed to be under 5 seconds, we can safely approve this failover to restore service.",
+   "plan": [
+    "call get_change_calendar",
+    "ask Meko what the team already knows",
+    "check the action against policy and decide"
+   ],
+   "input": "triage decided {\"severity\": \"SEV1\", \"service\": \"ledger-db\", \"root_cause\": \"primary_disk_latency\", \"confidence\": 1.0}. Reasoning: The ledger-db primary is experiencing high write latency of 380 ms and disk await of 92 ms, while the replica remains healthy. This disk latency is causing checkout-api to fail on 22% of orders, which directly impacts customer payments. We are failing over to the healthy replica to restore normal operations.\nfixer decided {\"action\": \"failover_replica\", \"params\": {}, \"risk\": \"medium\"}. Reasoning: The ledger-db primary is experiencing high disk latency, causing checkout failures. According to the runbook, we must fail over to the healthy replica since replication lag is under 5 seconds. Restarting the service is strictly prohibited as it would cause a long outage.",
+   "message_id": "0c28ba079a6d2e9cdd2245fd84042f01",
+   "at": "2026-12-14 06:02:28.514000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "outcome",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "status": "approved",
+    "summary": "Applied failover_replica; the fix was verified."
+   },
+   "query": null,
+   "retrievals": [],
+   "match_quality": null,
+   "tools": [
+    {
+     "name": "apply_remediation",
+     "result": {
+      "action": "failover_replica",
+      "applied": true,
+      "verified": true,
+      "observation": "write latency under 20 ms on the new primary and no 'ledger write timeout' errors for five minutes."
+     }
+    }
+   ],
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0
+   },
+   "latency_ms": {
+    "context": 0,
+    "llm": 0,
+    "total": 500
+   },
+   "memory_writes": [
+    {
+     "id": "6b926426-a7d9-4695-8b2d-61c22153b5ad",
+     "event": "ADD",
+     "text": "[INC-203] ledger-db: root cause primary_disk_latency. failover_replica was approved and verified. Always verify that replication lag is under 5 seconds before approving a database failover to prevent data loss."
+    }
+   ],
+   "resumed": false,
+   "lesson": "[INC-203] ledger-db: root cause primary_disk_latency. failover_replica was approved and verified. Always verify that replication lag is under 5 seconds before approving a database failover to prevent data loss.",
+   "reasoning": "Applied failover_replica; the fix was verified.",
+   "plan": [
+    "act on the verdict",
+    "record the lesson"
+   ],
+   "input": "Reviewer verdict: approve for failover_replica",
+   "message_id": "f356b75a183cef51156a089834257be1",
+   "at": "2026-12-14 06:02:29.848000+00:00",
+   "promoted": false
+  }
+ ],
+ "explanation": [
+  {
+   "title": "What happened",
+   "who": "Alert",
+   "text": "At 2026-12-02 03:22:00 UTC an alert arrived for ledger-db: ledger-db primary write latency 380 ms. checkout-api logs 'ledger write timeout' on 22 percent of orders."
+  },
+  {
+   "title": "Triage: SEV1 \u2014 primary disk latency",
+   "who": "Triage agent",
+   "text": "The Triage agent checked the service's metrics and recent deploys. It asked Meko what the team already knew and got 11 items back; it relied on 4 of them, the strongest being the knowledge base (Runbook: Ledger primary disk latency (ledger-db) > When to use this runbook). It rated the incident SEV1 (Customers cannot pay or sign in, or money/ledger data is at risk.) and named the likely cause: primary disk latency. In its words: The ledger-db primary is experiencing high write latency of 380 ms and disk await of 92 ms, while the replica remains healthy. This disk latency is causing checkout-api to fail on 22% of orders, which directly impacts customer payments. We are failing over to the healthy replica to restore normal operations.",
+   "step": "triage"
+  },
+  {
+   "title": "Fix proposed: failover replica",
+   "who": "Fixer agent",
+   "text": "The Fixer agent read the diagnosis from the trace. It asked Meko what the team already knew and got 9 items back; it relied on 4 of them, the strongest being the knowledge base (Runbook: Ledger primary disk latency (ledger-db) > What not to do). It proposed one action from the approved catalogue: failover_replica (Promote the healthy replica of a data store to primary.) In its words: The ledger-db primary is experiencing high disk latency, causing checkout failures. According to the runbook, we must fail over to the healthy replica since replication lag is under 5 seconds. Restarting the service is strictly prohibited as it would cause a long outage.",
+   "step": "fixer"
+  },
+  {
+   "title": "Review: approved",
+   "who": "Reviewer agent",
+   "text": "The Reviewer agent checked the change calendar. It asked Meko what the team already knew and got 9 items back; it relied on 3 of them, the strongest being the knowledge base (Kestrel Cart change and incident policy > Rules). It decided to approve the action, citing POL-1. In its words: The ledger-db primary is experiencing high write latency, which is causing checkout failures. According to POL-1, failover_replica is the only pre-approved action for ledger-db, provided replication lag is under 5 seconds. Since the replication lag is confirmed to be under 5 seconds, we can safely approve this failover to restore service.",
+   "step": "reviewer"
+  },
+  {
+   "title": "Outcome",
+   "who": "Outcome",
+   "text": "Applied failover_replica; the fix was verified. The lesson was saved to shared memory so every agent starts the next incident knowing it.",
+   "step": "outcome"
+  }
+ ],
+ "report_hash": "6d16c830871985203316e9757235fdd24a49e4014930ef17a766835c8c4c27a6",
+ "started_at": "2026-12-14 06:01:07.122000+00:00"
+}

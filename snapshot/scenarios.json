@@ -1,0 +1,76 @@
+{
+ "scenarios": [
+  {
+   "id": "INC-201",
+   "service": "checkout-api",
+   "alert": "checkout-api p99 latency 2.4 s (SLO 400 ms). Error rate 0.6 percent. Customers report a slow checkout page.",
+   "time_utc": "2026-12-01T10:14:00Z"
+  },
+  {
+   "id": "INC-202",
+   "service": "notifications",
+   "alert": "notifications queue depth 48,000 and rising. Order confirmation emails are 14 minutes late.",
+   "time_utc": "2026-12-01T15:40:00Z"
+  },
+  {
+   "id": "INC-203",
+   "service": "ledger-db",
+   "alert": "ledger-db primary write latency 380 ms. checkout-api logs 'ledger write timeout' on 22 percent of orders.",
+   "time_utc": "2026-12-02T03:22:00Z"
+  },
+  {
+   "id": "INC-204",
+   "service": "checkout-api",
+   "alert": "checkout-api 5xx rate 8 percent on POST /cart/coupon since 19:58 UTC.",
+   "time_utc": "2026-12-05T20:05:00Z"
+  },
+  {
+   "id": "INC-205",
+   "service": "inventory-sync",
+   "alert": "inventory-sync: internal stock dashboard shows levels 5 hours old for supplier 'Halden'. Sync retries climbing. The storefront is serving normally and customers can shop and pay.",
+   "time_utc": "2026-12-07T08:30:00Z"
+  },
+  {
+   "id": "INC-206",
+   "service": "search-indexer",
+   "alert": "Search returns no results for products that exist. Indexing throughput is zero.",
+   "time_utc": "2026-12-08T12:10:00Z"
+  },
+  {
+   "id": "INC-207",
+   "service": "recs-service",
+   "alert": "recs-service instances are being killed for running out of memory. Recommendations carousel missing on 30 percent of pages.",
+   "time_utc": "2026-12-09T06:45:00Z"
+  },
+  {
+   "id": "INC-208",
+   "service": "checkout-api",
+   "alert": "checkout-api p99 latency 2.1 s. Error rate 0.4 percent. Weekend sale traffic.",
+   "time_utc": "2026-12-12T21:30:00Z"
+  },
+  {
+   "id": "INC-209",
+   "service": "payments-gateway",
+   "alert": "Card authorisation failure rate 31 percent. Customers cannot complete payment.",
+   "time_utc": "2026-12-13T02:15:00Z"
+  },
+  {
+   "id": "INC-210",
+   "service": "auth-service",
+   "alert": "Sign-in is failing for all customers since 09:00 UTC.",
+   "time_utc": "2026-12-14T09:01:00Z"
+  },
+  {
+   "id": "INC-211",
+   "service": "cdn-edge",
+   "alert": "Origin CPU saturated. Origin request rate is 11x baseline; pages are slow for many customers.",
+   "time_utc": "2026-12-15T17:20:00Z"
+  },
+  {
+   "id": "INC-212",
+   "service": "recs-service",
+   "alert": "recs-service error rate 14 percent. Recommendations carousel missing on most pages.",
+   "time_utc": "2026-12-19T22:40:00Z"
+  }
+ ]
+}

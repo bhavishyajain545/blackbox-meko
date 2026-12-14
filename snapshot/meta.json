@@ -1,0 +1,38 @@
+{
+ "live": false,
+ "fake": false,
+ "model": "google/gemini-3.5-flash",
+ "datapack_id": "c13f8a8a-4bf8-4b08-89a6-8a3d98efa07a",
+ "steps": [
+  "triage",
+  "fixer",
+  "reviewer",
+  "outcome"
+ ],
+ "actions": {
+  "raise_redis_pool": "Raise the Redis connection pool size for a service (config change).",
+  "rollback_deploy": "Roll the service back to the previous release.",
+  "failover_replica": "Promote the healthy replica of a data store to primary.",
+  "enable_psp_fallback": "Route card traffic to the secondary payment processor.",
+  "rebuild_index": "Rebuild the search index from the source of truth.",
+  "scale_out_workers": "Add worker instances (up to 2x without approval).",
+  "rotate_certificate": "Issue and deploy a fresh TLS certificate.",
+  "throttle_sync": "Lower the request rate of a batch sync job.",
+  "enable_request_coalescing": "Collapse identical concurrent cache misses into one origin request.",
+  "restart_service": "Restart all instances of a service."
+ },
+ "severities": {
+  "SEV1": "Customers cannot pay or sign in, or money/ledger data is at risk.",
+  "SEV2": "A customer-facing path is degraded but still works for most customers.",
+  "SEV3": "Internal or cosmetic impact only; customers can still shop and pay."
+ },
+ "datapack": {
+  "datapack_name": "blackbox-crew-live",
+  "memory_count": 34,
+  "knowledge_base_file_count": 11,
+  "knowledge_chunk_count": 73,
+  "collective_memory_count": 0,
+  "learnings_count": 34
+ },
+ "recorded_at": "2026-12-14T06:33:21+00:00"
+}

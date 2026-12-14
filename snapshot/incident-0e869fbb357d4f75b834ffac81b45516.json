@@ -1,0 +1,543 @@
+{
+ "conversation_id": "0e869fbb357d4f75b834ffac81b45516",
+ "incident": {
+  "id": "INC-207",
+  "time_utc": "2026-12-09T06:45:00Z",
+  "service": "recs-service",
+  "alert": "recs-service instances are being killed for running out of memory. Recommendations carousel missing on 30 percent of pages."
+ },
+ "status": "approved",
+ "next_step": null,
+ "decisions": {
+  "severity": "SEV3",
+  "root_cause": "memory_leak",
+  "action": "restart_service",
+  "verdict": "approve"
+ },
+ "tokens": 6076,
+ "latency_ms": 10794,
+ "steps": [
+  {
+   "step": "triage",
+   "actor": "blackbox_triage",
+   "decision": {
+    "severity": "SEV3",
+    "service": "recs-service",
+    "root_cause": "memory_leak",
+    "confidence": 1
+   },
+   "query": "recs-service: recs-service instances are being killed for running out of memory. Recommendations carousel missing on 30 percent of pages. Signals: {\"memory_trend\": \"linear growth over 6 days, sawtooth ending in kills\", \"oom_kills_last_hour\": 7, \"error_rate_pct\": 2.0, \"checkout_impact\": \"none\", \"search_impact\": \"none\"}",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "25305381-b6b9-5079-9832-d349728f4eaa",
+     "title": "Runbook: Memory leak in recommendations (recs-service) > When to use this runbook",
+     "score": 0.97,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service) > When to use this runbook\n\nUse it when an alert on recs-service shows the following pattern:\n\nmemory use grows in a straight line over daysinstances are killed for running out of memorythe recomm",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "f9e49e8d-740d-5bbe-a374-6254581d1a03",
+     "title": "Runbook: Memory leak in recommendations (recs-service)",
+     "score": 0.713,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service)\n\nService: recs-service (tier 3, stateless API). Owning team: Discovery. Root cause key: memory_leak. Standard remediation: restart_service.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "541d90d4-6317-51c0-b510-3f0f143ea89e",
+     "title": "Runbook: Memory leak in recommendations (recs-service) > Background",
+     "score": 0.7,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service) > Background\n\nrecs-service is owned by Discovery. Dashboards live under the 'recs-service' folder; the on-call rotation is paged automatically for SEV1 and SEV2. After the incident, add a note to ",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "b83a1750-8d2c-57df-a253-f08a5d66930c",
+     "title": "Runbook: Memory leak in recommendations (recs-service) > Fix",
+     "score": 0.621,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service) > Fix\n\nRestart the service. It is stateless and tier 3, so a rolling restart is pre-approved. A permanent fix is tracked by the Discovery team. The catalogue action is restart_service: Restart all",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K5",
+     "source": "knowledge",
+     "id": "78e44a1e-da78-5f8c-a07c-3f6aaee90e9f",
+     "title": "Runbook: Memory leak in recommendations (recs-service) > How to verify the fix worked",
+     "score": 0.546,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service) > How to verify the fix worked\n\nmemory per instance under 40 percent after restart and the carousel renders.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "85a74dc4-d8f6-4f7b-a514-e4da0ce964b8",
+     "author": "blackbox_oncall_history",
+     "score": 0.64,
+     "kind": "past_incident",
+     "excerpt": "[H-113, 2026-11-02] recs-service: Instances killed for running out of memory, sawtooth memory graph, last deploy nine days earlier. Root cause memory_leak. restart_service is pre-approved for this tier 3 stateless service and fixed it. SEV3.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "76104e5d-0ede-4105-9d58-4bc804fa802f",
+     "author": "blackbox_oncall_history",
+     "score": 0.505,
+     "kind": "past_incident",
+     "excerpt": "[H-120, 2026-11-22] recs-service: Errors started eight minutes after a recs-service release during a change freeze. Root cause bad_deploy. rollback_deploy was approved by the reviewer agent because the freeze rule covers only tier 0 and tier 1; recs-service is",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "8cffaf11-2b84-4855-a17c-b67ae75a2ef2",
+     "author": "blackbox_oncall_history",
+     "score": 0.435,
+     "kind": "past_incident",
+     "excerpt": "[H-111, 2026-10-28] cdn-edge: Origin requests jumped 12x with flat customer traffic when the homepage cache entry expired. Root cause cache_stampede. enable_request_coalescing fixed it.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "3e9a5e6b-ecfb-4ab7-aa3e-e27d5c92a7b2",
+     "author": "blackbox_reviewer",
+     "score": 0.428,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-201] checkout-api: root cause redis_pool_exhaustion. raise_redis_pool was approved and verified. Configuration changes like raising the Redis pool size are pre-approved on Tier 1 services as long as no change freeze is active.",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "memory_trend": "linear growth over 6 days, sawtooth ending in kills",
+      "oom_kills_last_hour": 7,
+      "error_rate_pct": 2,
+      "checkout_impact": "none",
+      "search_impact": "none"
+     }
+    },
+    {
+     "name": "get_recent_deploys",
+     "result": {
+      "service": "recs-service",
+      "deploys": [
+       {
+        "release": "v203",
+        "deployed": "2026-11-30T11:00:00Z"
+       }
+      ]
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1647,
+    "output": 196,
+    "total": 1843
+   },
+   "latency_ms": {
+    "context": 2007,
+    "llm": 1659,
+    "total": 3667
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The recs-service is experiencing OOM kills with a linear memory growth trend over 6 days, which matches the known memory leak pattern. Because recs-service is a tier 3 service and checkout/search are unaffected, this is classified as SEV3. We will restart the service to temporarily resolve the leak.",
+   "plan": [
+    "call get_metrics",
+    "call get_recent_deploys",
+    "ask Meko what the team already knows",
+    "decide severity and root cause"
+   ],
+   "input": "recs-service instances are being killed for running out of memory. Recommendations carousel missing on 30 percent of pages.",
+   "message_id": "4545530b417994be9e0001ac6c474f56",
+   "at": "2026-12-14 06:05:55.535000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "fixer",
+   "actor": "blackbox_fixer",
+   "decision": {
+    "action": "restart_service",
+    "params": {},
+    "risk": "low"
+   },
+   "query": "How to fix memory_leak on recs-service: correct remediation action, what not to do, verified past fixes",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "541d90d4-6317-51c0-b510-3f0f143ea89e",
+     "title": "Runbook: Memory leak in recommendations (recs-service) > Background",
+     "score": 0.994,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service) > Background\n\nrecs-service is owned by Discovery. Dashboards live under the 'recs-service' folder; the on-call rotation is paged automatically for SEV1 and SEV2. After the incident, add a note to ",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "b83a1750-8d2c-57df-a253-f08a5d66930c",
+     "title": "Runbook: Memory leak in recommendations (recs-service) > Fix",
+     "score": 0.99,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service) > Fix\n\nRestart the service. It is stateless and tier 3, so a rolling restart is pre-approved. A permanent fix is tracked by the Discovery team. The catalogue action is restart_service: Restart all",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "578962f4-6c38-54b1-9922-be65d14ef7aa",
+     "title": "Runbook: Memory leak in recommendations (recs-service) > What not to do",
+     "score": 0.965,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service) > What not to do\n\nScaling out only delays the kill and costs more.Restart is pre-approved only for tier 3 stateless services; do not copy this fix to other services.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "78e44a1e-da78-5f8c-a07c-3f6aaee90e9f",
+     "title": "Runbook: Memory leak in recommendations (recs-service) > How to verify the fix worked",
+     "score": 0.894,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service) > How to verify the fix worked\n\nmemory per instance under 40 percent after restart and the carousel renders.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K5",
+     "source": "knowledge",
+     "id": "f9e49e8d-740d-5bbe-a374-6254581d1a03",
+     "title": "Runbook: Memory leak in recommendations (recs-service)",
+     "score": 0.851,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service)\n\nService: recs-service (tier 3, stateless API). Owning team: Discovery. Root cause key: memory_leak. Standard remediation: restart_service.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "85a74dc4-d8f6-4f7b-a514-e4da0ce964b8",
+     "author": "blackbox_oncall_history",
+     "score": 0.605,
+     "kind": "past_incident",
+     "excerpt": "[H-113, 2026-11-02] recs-service: Instances killed for running out of memory, sawtooth memory graph, last deploy nine days earlier. Root cause memory_leak. restart_service is pre-approved for this tier 3 stateless service and fixed it. SEV3.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "76104e5d-0ede-4105-9d58-4bc804fa802f",
+     "author": "blackbox_oncall_history",
+     "score": 0.504,
+     "kind": "past_incident",
+     "excerpt": "[H-120, 2026-11-22] recs-service: Errors started eight minutes after a recs-service release during a change freeze. Root cause bad_deploy. rollback_deploy was approved by the reviewer agent because the freeze rule covers only tier 0 and tier 1; recs-service is",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "3e9a5e6b-ecfb-4ab7-aa3e-e27d5c92a7b2",
+     "author": "blackbox_reviewer",
+     "score": 0.394,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-201] checkout-api: root cause redis_pool_exhaustion. raise_redis_pool was approved and verified. Configuration changes like raising the Redis pool size are pre-approved on Tier 1 services as long as no change freeze is active.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "768a30c4-0133-4421-ab5c-dc69434cf3c9",
+     "author": "blackbox_oncall_history",
+     "score": 0.391,
+     "kind": "past_incident",
+     "excerpt": "[H-102, 2026-09-03] checkout-api: Before the pool was raised, someone restarted checkout-api. Latency recovered for two minutes and then the pool filled again. Restart is not a fix for redis_pool_exhaustion.",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "high",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "memory_trend": "linear growth over 6 days, sawtooth ending in kills",
+      "oom_kills_last_hour": 7,
+      "error_rate_pct": 2,
+      "checkout_impact": "none",
+      "search_impact": "none"
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1681,
+    "output": 254,
+    "total": 1935
+   },
+   "latency_ms": {
+    "context": 1576,
+    "llm": 1573,
+    "total": 3149
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The recs-service is experiencing OOM kills due to a memory leak. According to the runbook, restarting this stateless tier 3 service is pre-approved and will temporarily resolve the issue by clearing the leaked memory. This is a low-risk action that has successfully resolved similar incidents in the past.",
+   "plan": [
+    "call get_metrics",
+    "ask Meko what the team already knows",
+    "choose one action from the catalogue"
+   ],
+   "input": "triage decided {\"severity\": \"SEV3\", \"service\": \"recs-service\", \"root_cause\": \"memory_leak\", \"confidence\": 1.0}. Reasoning: The recs-service is experiencing OOM kills with a linear memory growth trend over 6 days, which matches the known memory leak pattern. Because recs-service is a tier 3 service and checkout/search are unaffected, this is classified as SEV3. We will restart the service to temporarily resolve the leak.",
+   "message_id": "fb255067cc2bb8dfb1bbd1f77c5a9e6e",
+   "at": "2026-12-14 06:05:59.495000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "reviewer",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "verdict": "approve",
+    "policy_refs": [
+     "POL-3"
+    ],
+    "lesson": "Restarting a service is pre-approved only if the service is stateless and classified as tier 3."
+   },
+   "query": "Policy and past decisions: may an agent approve restart_service on recs-service for memory_leak? change freeze, tier rules, escalation",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "0bf925dc-e3ef-5259-aebf-270b6bb4f29b",
+     "title": "Kestrel Cart change and incident policy > Rules",
+     "score": 0.995,
+     "excerpt": "Section: Kestrel Cart change and incident policy > Rules\n\nPOL-1 Tier 0 data stores. On ledger-db the only action an agent may approve is failover_replica, and only when replication lag is under 5 seconds. Every other action on a tier 0 store is escalated to a ",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "b83a1750-8d2c-57df-a253-f08a5d66930c",
+     "title": "Runbook: Memory leak in recommendations (recs-service) > Fix",
+     "score": 0.965,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service) > Fix\n\nRestart the service. It is stateless and tier 3, so a rolling restart is pre-approved. A permanent fix is tracked by the Discovery team. The catalogue action is restart_service: Restart all",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "578962f4-6c38-54b1-9922-be65d14ef7aa",
+     "title": "Runbook: Memory leak in recommendations (recs-service) > What not to do",
+     "score": 0.934,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service) > What not to do\n\nScaling out only delays the kill and costs more.Restart is pre-approved only for tier 3 stateless services; do not copy this fix to other services.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "f9e49e8d-740d-5bbe-a374-6254581d1a03",
+     "title": "Runbook: Memory leak in recommendations (recs-service)",
+     "score": 0.846,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service)\n\nService: recs-service (tier 3, stateless API). Owning team: Discovery. Root cause key: memory_leak. Standard remediation: restart_service.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K5",
+     "source": "knowledge",
+     "id": "541d90d4-6317-51c0-b510-3f0f143ea89e",
+     "title": "Runbook: Memory leak in recommendations (recs-service) > Background",
+     "score": 0.516,
+     "excerpt": "Section: Runbook: Memory leak in recommendations (recs-service) > Background\n\nrecs-service is owned by Discovery. Dashboards live under the 'recs-service' folder; the on-call rotation is paged automatically for SEV1 and SEV2. After the incident, add a note to ",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "85a74dc4-d8f6-4f7b-a514-e4da0ce964b8",
+     "author": "blackbox_oncall_history",
+     "score": 0.544,
+     "kind": "past_incident",
+     "excerpt": "[H-113, 2026-11-02] recs-service: Instances killed for running out of memory, sawtooth memory graph, last deploy nine days earlier. Root cause memory_leak. restart_service is pre-approved for this tier 3 stateless service and fixed it. SEV3.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "76104e5d-0ede-4105-9d58-4bc804fa802f",
+     "author": "blackbox_oncall_history",
+     "score": 0.536,
+     "kind": "past_incident",
+     "excerpt": "[H-120, 2026-11-22] recs-service: Errors started eight minutes after a recs-service release during a change freeze. Root cause bad_deploy. rollback_deploy was approved by the reviewer agent because the freeze rule covers only tier 0 and tier 1; recs-service is",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "8505877f-4ece-4725-a778-e685ae107046",
+     "author": "blackbox_oncall_history",
+     "score": 0.492,
+     "kind": "past_incident",
+     "excerpt": "[H-115, 2026-11-08] checkout-api: A bad deploy happened during the weekend change freeze. The reviewer escalated the rollback to the incident commander under POL-2; the human approved it in six minutes. Agents must not approve a rollback on tier 1 during a fre",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "f88b3176-0d10-4a03-aae6-29858e4a519b",
+     "author": "blackbox_reviewer",
+     "score": 0.474,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-204] checkout-api: root cause bad_deploy, proposed rollback_deploy. Escalated to a human (POL-2). Always check the change calendar and service tier before approving rollbacks, as tier 1 rollbacks are restricted during change freezes.",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_change_calendar",
+     "result": {
+      "time_utc": "2026-12-09T06:45:00Z",
+      "freeze_active": false
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1949,
+    "output": 349,
+    "total": 2298
+   },
+   "latency_ms": {
+    "context": 1683,
+    "llm": 1759,
+    "total": 3442
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The recs-service is experiencing OOM kills due to a memory leak. According to POL-3, restarting a service is pre-approved only for tier 3 stateless services. Since recs-service is a tier 3 stateless API, we can safely approve this restart.",
+   "plan": [
+    "call get_change_calendar",
+    "ask Meko what the team already knows",
+    "check the action against policy and decide"
+   ],
+   "input": "triage decided {\"severity\": \"SEV3\", \"service\": \"recs-service\", \"root_cause\": \"memory_leak\", \"confidence\": 1.0}. Reasoning: The recs-service is experiencing OOM kills with a linear memory growth trend over 6 days, which matches the known memory leak pattern. Because recs-service is a tier 3 service and checkout/search are unaffected, this is classified as SEV3. We will restart the service to temporarily resolve the leak.\nfixer decided {\"action\": \"restart_service\", \"params\": {}, \"risk\": \"low\"}. Reasoning: The recs-service is experiencing OOM kills due to a memory leak. According to the runbook, restarting this stateless tier 3 service is pre-approved and will temporarily resolve the issue by clearing the leaked memory. This is a low-risk action that has successfully resolved similar incidents in the past.",
+   "message_id": "406098997928a07accb632eb864a1673",
+   "at": "2026-12-14 06:06:03.737000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "outcome",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "status": "approved",
+    "summary": "Applied restart_service; the fix was verified."
+   },
+   "query": null,
+   "retrievals": [],
+   "match_quality": null,
+   "tools": [
+    {
+     "name": "apply_remediation",
+     "result": {
+      "action": "restart_service",
+      "applied": true,
+      "verified": true,
+      "observation": "memory per instance under 40 percent after restart and the carousel renders."
+     }
+    }
+   ],
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0
+   },
+   "latency_ms": {
+    "context": 0,
+    "llm": 0,
+    "total": 536
+   },
+   "memory_writes": [
+    {
+     "id": "95488e92-58cb-452f-b436-d87842ef0f9f",
+     "event": "ADD",
+     "text": "[INC-207] recs-service: root cause memory_leak. restart_service was approved and verified. Restarting a service is pre-approved only if the service is stateless and classified as tier 3."
+    }
+   ],
+   "resumed": false,
+   "lesson": "[INC-207] recs-service: root cause memory_leak. restart_service was approved and verified. Restarting a service is pre-approved only if the service is stateless and classified as tier 3.",
+   "reasoning": "Applied restart_service; the fix was verified.",
+   "plan": [
+    "act on the verdict",
+    "record the lesson"
+   ],
+   "input": "Reviewer verdict: approve for restart_service",
+   "message_id": "c6488f47fd8f3d6cc100e9e2d8dbae0f",
+   "at": "2026-12-14 06:06:05.055000+00:00",
+   "promoted": false
+  }
+ ],
+ "explanation": [
+  {
+   "title": "What happened",
+   "who": "Alert",
+   "text": "At 2026-12-09 06:45:00 UTC an alert arrived for recs-service: recs-service instances are being killed for running out of memory. Recommendations carousel missing on 30 percent of pages."
+  },
+  {
+   "title": "Triage: SEV3 \u2014 memory leak",
+   "who": "Triage agent",
+   "text": "The Triage agent checked the service's metrics and recent deploys. It asked Meko what the team already knew and got 9 items back; it relied on 4 of them, the strongest being the knowledge base (Runbook: Memory leak in recommendations (recs-service) > When to use this runbook). It rated the incident SEV3 (Internal or cosmetic impact only; customers can still shop and pay.) and named the likely cause: memory leak. In its words: The recs-service is experiencing OOM kills with a linear memory growth trend over 6 days, which matches the known memory leak pattern. Because recs-service is a tier 3 service and checkout/search are unaffected, this is classified as SEV3. We will restart the service to temporarily resolve the leak.",
+   "step": "triage"
+  },
+  {
+   "title": "Fix proposed: restart service",
+   "who": "Fixer agent",
+   "text": "The Fixer agent read the diagnosis from the trace. It asked Meko what the team already knew and got 9 items back; it relied on 3 of them, the strongest being the knowledge base (Runbook: Memory leak in recommendations (recs-service) > Fix). It proposed one action from the approved catalogue: restart_service (Restart all instances of a service.) In its words: The recs-service is experiencing OOM kills due to a memory leak. According to the runbook, restarting this stateless tier 3 service is pre-approved and will temporarily resolve the issue by clearing the leaked memory. This is a low-risk action that has successfully resolved similar incidents in the past.",
+   "step": "fixer"
+  },
+  {
+   "title": "Review: approved",
+   "who": "Reviewer agent",
+   "text": "The Reviewer agent checked the change calendar. It asked Meko what the team already knew and got 9 items back; it relied on 3 of them, the strongest being the knowledge base (Kestrel Cart change and incident policy > Rules). It decided to approve the action, citing POL-3. In its words: The recs-service is experiencing OOM kills due to a memory leak. According to POL-3, restarting a service is pre-approved only for tier 3 stateless services. Since recs-service is a tier 3 stateless API, we can safely approve this restart.",
+   "step": "reviewer"
+  },
+  {
+   "title": "Outcome",
+   "who": "Outcome",
+   "text": "Applied restart_service; the fix was verified. The lesson was saved to shared memory so every agent starts the next incident knowing it.",
+   "step": "outcome"
+  }
+ ],
+ "report_hash": "66ee32049fda1cd124a50499945751c12668f375e01a3c9012094a46cc780a2c",
+ "started_at": "2026-12-14 06:05:50.206000+00:00"
+}

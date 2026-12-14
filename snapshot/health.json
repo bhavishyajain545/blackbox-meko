@@ -1,0 +1,54 @@
+{
+ "quality": {
+  "pct": 42,
+  "potential_pct": 100,
+  "searches": 50,
+  "high": 21
+ },
+ "window": {
+  "from": "2026-12-01T00:00:00Z",
+  "to": "2026-12-15T00:00:00Z"
+ },
+ "todos": [
+  {
+   "id": "add_content",
+   "state": "done",
+   "title": "Add your first document or memory",
+   "why": "Searches need something to find. Upload a document or add a memory so your agents have context to search.",
+   "searches": 0,
+   "points": 0,
+   "examples": []
+  },
+  {
+   "id": "first_searches",
+   "state": "done",
+   "title": "Run your first searches from an agent",
+   "why": "The list can only tell you what to fix once agents have searched. Connect an agent and run a few searches.",
+   "searches": 0,
+   "points": 0,
+   "examples": []
+  },
+  {
+   "id": "add_context",
+   "state": "todo",
+   "title": "Add context for 29 searches that found little or nothing",
+   "why": "These searches found little or nothing, usually because the datapack does not cover the topic yet. Add a memory or a document that answers them, then re-run them to check.",
+   "searches": 29,
+   "points": 58,
+   "examples": [
+    "Policy and past decisions: may an agent approve raise_redis_pool on checkout-api",
+    "Policy and past decisions: may an agent approve rotate_certificate on auth-servi",
+    "Policy and past decisions: may an agent approve scale_out_workers on notificatio"
+   ]
+  },
+  {
+   "id": "save_test_prompts",
+   "state": "todo",
+   "title": "Save a search as a test prompt",
+   "why": "A saved search can be replayed after you add context, so you can see whether the fix worked.",
+   "searches": 29,
+   "points": 0,
+   "examples": []
+  }
+ ]
+}

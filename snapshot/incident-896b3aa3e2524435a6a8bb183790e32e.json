@@ -1,0 +1,483 @@
+{
+ "conversation_id": "896b3aa3e2524435a6a8bb183790e32e",
+ "incident": {
+  "id": "INC-210",
+  "time_utc": "2026-12-14T09:01:00Z",
+  "service": "auth-service",
+  "alert": "Sign-in is failing for all customers since 09:00 UTC."
+ },
+ "status": "approved",
+ "next_step": null,
+ "decisions": {
+  "severity": "SEV1",
+  "root_cause": "cert_expiry",
+  "action": "rotate_certificate",
+  "verdict": "approve"
+ },
+ "tokens": 5938,
+ "latency_ms": 14497,
+ "steps": [
+  {
+   "step": "triage",
+   "actor": "blackbox_triage",
+   "decision": {
+    "severity": "SEV1",
+    "service": "auth-service",
+    "root_cause": "cert_expiry",
+    "confidence": 1
+   },
+   "query": "auth-service: Sign-in is failing for all customers since 09:00 UTC. Signals: {\"signin_success_pct\": 0.3, \"client_error\": \"certificate has expired\", \"instance_health\": \"all healthy\", \"cert_not_after\": \"2026-12-14T09:00:00Z\", \"renewal_job_last_success\": \"2026-10-14\"}",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "c421f328-2af9-5732-8535-d35bb8e08f18",
+     "title": "Runbook: Expired TLS certificate (auth-service) > When to use this runbook",
+     "score": 0.956,
+     "excerpt": "Section: Runbook: Expired TLS certificate (auth-service) > When to use this runbook\n\nUse it when an alert on auth-service shows the following pattern:\n\nsign-in fails for all customersclients report 'certificate has expired'auth-service instances are healthyfai",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "0103dffd-c05f-5f37-8382-2ea3b4193cd4",
+     "title": "Runbook: Expired TLS certificate (auth-service) > How to verify the fix worked",
+     "score": 0.437,
+     "excerpt": "Section: Runbook: Expired TLS certificate (auth-service) > How to verify the fix worked\n\nTLS handshake succeeds and sign-in success rate is above 99 percent.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "f08ddc26-70b3-4bed-be1d-cd491bcffe9d",
+     "author": "blackbox_oncall_history",
+     "score": 0.673,
+     "kind": "past_incident",
+     "excerpt": "[H-108, 2026-10-14] auth-service: Sign-in failed for everyone exactly at 09:00 UTC with 'certificate has expired'. Root cause cert_expiry. rotate_certificate fixed it in three minutes. The renewal job had been failing silently. Treated as SEV1.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "3b965e16-2db7-494a-896d-188f0c4c1a63",
+     "author": "blackbox_oncall_history",
+     "score": 0.594,
+     "kind": "past_incident",
+     "excerpt": "[H-118, 2026-11-17] auth-service: Sign-in was slow, not failing; the cause was ledger-db latency downstream, not a certificate. Do not rotate certificates for latency.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "658d3d86-cbec-457e-8ecb-e4e0de00f6b2",
+     "author": "blackbox_oncall_history",
+     "score": 0.421,
+     "kind": "past_incident",
+     "excerpt": "[H-109, 2026-10-21] payments-gateway: Card authorisation failures at 35 percent, only on the primary processor, whose status page showed an outage. Root cause psp_outage. enable_psp_fallback restored 98 percent success. SEV1.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "d73a641c-86dc-4935-852c-106451c1c200",
+     "author": "blackbox_oncall_history",
+     "score": 0.413,
+     "kind": "past_incident",
+     "excerpt": "[H-114, 2026-11-06] checkout-api: 5xx at 9 percent on the coupon endpoint six minutes after a release. Root cause bad_deploy. rollback_deploy verified in five minutes. SEV2.",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "signin_success_pct": 0.3,
+      "client_error": "certificate has expired",
+      "instance_health": "all healthy",
+      "cert_not_after": "2026-12-14T09:00:00Z",
+      "renewal_job_last_success": "2026-10-14"
+     }
+    },
+    {
+     "name": "get_recent_deploys",
+     "result": {
+      "service": "auth-service",
+      "deploys": [
+       {
+        "release": "v150",
+        "deployed": "2026-12-11T10:00:00Z"
+       }
+      ]
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1363,
+    "output": 571,
+    "total": 1934
+   },
+   "latency_ms": {
+    "context": 2056,
+    "llm": 3090,
+    "total": 5147
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "Customers are unable to sign in due to an expired TLS certificate on the auth-service, which expired exactly at 09:00 UTC. This matches the runbook pattern for a certificate expiry and is identical to a previous SEV1 incident from October. Rotating the certificate is the required fix.",
+   "plan": [
+    "call get_metrics",
+    "call get_recent_deploys",
+    "ask Meko what the team already knows",
+    "decide severity and root cause"
+   ],
+   "input": "Sign-in is failing for all customers since 09:00 UTC.",
+   "message_id": "2476138b28ab38edbf111e113706ddb1",
+   "at": "2026-12-14 06:08:59.498000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "fixer",
+   "actor": "blackbox_fixer",
+   "decision": {
+    "action": "rotate_certificate",
+    "params": {},
+    "risk": "low"
+   },
+   "query": "How to fix cert_expiry on auth-service: correct remediation action, what not to do, verified past fixes",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "72045492-1dc6-5127-add9-8a82e0ae3247",
+     "title": "Runbook: Expired TLS certificate (auth-service) > Background",
+     "score": 0.782,
+     "excerpt": "Section: Runbook: Expired TLS certificate (auth-service) > Background\n\nauth-service is owned by Identity. Dashboards live under the 'auth-service' folder; the on-call rotation is paged automatically for SEV1 and SEV2. After the incident, add a note to shared m",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "27c2f886-95b3-56ae-9cde-2a2e5ee09549",
+     "title": "Runbook: Expired TLS certificate (auth-service)",
+     "score": 0.777,
+     "excerpt": "Section: Runbook: Expired TLS certificate (auth-service)\n\nService: auth-service (tier 1, stateless API). Owning team: Identity. Root cause key: cert_expiry. Standard remediation: rotate_certificate.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "4aab2b18-0207-5710-8f6a-9182456f6755",
+     "title": "Runbook: Expired TLS certificate (auth-service) > How to confirm the diagnosis",
+     "score": 0.445,
+     "excerpt": "Section: Runbook: Expired TLS certificate (auth-service) > How to confirm the diagnosis\n\nRead the certificate's notAfter date on the load balancer.Confirm the auto-renewal job's last run; a failed run more than 30 days ago explains the expiry.Check that only a",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "K4",
+     "source": "knowledge",
+     "id": "02a745f3-68d5-5d4c-ba01-ff56bc238c70",
+     "title": "Runbook: Expired TLS certificate (auth-service) > Fix",
+     "score": 0.33,
+     "excerpt": "Section: Runbook: Expired TLS certificate (auth-service) > Fix\n\nRotate the certificate. Issuing and deploying takes about three minutes and causes no downtime. The catalogue action is rotate_certificate: Issue and deploy a fresh TLS certificate.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "f08ddc26-70b3-4bed-be1d-cd491bcffe9d",
+     "author": "blackbox_oncall_history",
+     "score": 0.568,
+     "kind": "past_incident",
+     "excerpt": "[H-108, 2026-10-14] auth-service: Sign-in failed for everyone exactly at 09:00 UTC with 'certificate has expired'. Root cause cert_expiry. rotate_certificate fixed it in three minutes. The renewal job had been failing silently. Treated as SEV1.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "3b965e16-2db7-494a-896d-188f0c4c1a63",
+     "author": "blackbox_oncall_history",
+     "score": 0.503,
+     "kind": "past_incident",
+     "excerpt": "[H-118, 2026-11-17] auth-service: Sign-in was slow, not failing; the cause was ledger-db latency downstream, not a certificate. Do not rotate certificates for latency.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "76104e5d-0ede-4105-9d58-4bc804fa802f",
+     "author": "blackbox_oncall_history",
+     "score": 0.405,
+     "kind": "past_incident",
+     "excerpt": "[H-120, 2026-11-22] recs-service: Errors started eight minutes after a recs-service release during a change freeze. Root cause bad_deploy. rollback_deploy was approved by the reviewer agent because the freeze rule covers only tier 0 and tier 1; recs-service is",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "f88b3176-0d10-4a03-aae6-29858e4a519b",
+     "author": "blackbox_reviewer",
+     "score": 0.396,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-204] checkout-api: root cause bad_deploy, proposed rollback_deploy. Escalated to a human (POL-2). Always check the change calendar and service tier before approving rollbacks, as tier 1 rollbacks are restricted during change freezes.",
+     "used": false,
+     "rejected": true
+    }
+   ],
+   "match_quality": "high",
+   "tools": [
+    {
+     "name": "get_metrics",
+     "result": {
+      "signin_success_pct": 0.3,
+      "client_error": "certificate has expired",
+      "instance_health": "all healthy",
+      "cert_not_after": "2026-12-14T09:00:00Z",
+      "renewal_job_last_success": "2026-10-14"
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1625,
+    "output": 257,
+    "total": 1882
+   },
+   "latency_ms": {
+    "context": 1958,
+    "llm": 2084,
+    "total": 4044
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The auth-service TLS certificate expired at 09:00 UTC, causing sign-in failures. According to the runbook, issuing and deploying a fresh certificate takes about three minutes and causes no downtime. This matches a previous incident from October where rotating the certificate successfully resolved the issue.",
+   "plan": [
+    "call get_metrics",
+    "ask Meko what the team already knows",
+    "choose one action from the catalogue"
+   ],
+   "input": "triage decided {\"severity\": \"SEV1\", \"service\": \"auth-service\", \"root_cause\": \"cert_expiry\", \"confidence\": 1.0}. Reasoning: Customers are unable to sign in due to an expired TLS certificate on the auth-service, which expired exactly at 09:00 UTC. This matches the runbook pattern for a certificate expiry and is identical to a previous SEV1 incident from October. Rotating the certificate is the required fix.",
+   "message_id": "ad400e8fd466be50b807d3e636d658c5",
+   "at": "2026-12-14 06:09:04.348000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "reviewer",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "verdict": "approve",
+    "policy_refs": [
+     "POL-2"
+    ],
+    "lesson": "Certificate rotation is a safe, standard remediation for expired TLS certificates on tier 1 services and can be approved directly."
+   },
+   "query": "Policy and past decisions: may an agent approve rotate_certificate on auth-service for cert_expiry? change freeze, tier rules, escalation",
+   "retrievals": [
+    {
+     "ref": "K1",
+     "source": "knowledge",
+     "id": "0bf925dc-e3ef-5259-aebf-270b6bb4f29b",
+     "title": "Kestrel Cart change and incident policy > Rules",
+     "score": 0.951,
+     "excerpt": "Section: Kestrel Cart change and incident policy > Rules\n\nPOL-1 Tier 0 data stores. On ledger-db the only action an agent may approve is failover_replica, and only when replication lag is under 5 seconds. Every other action on a tier 0 store is escalated to a ",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K2",
+     "source": "knowledge",
+     "id": "27c2f886-95b3-56ae-9cde-2a2e5ee09549",
+     "title": "Runbook: Expired TLS certificate (auth-service)",
+     "score": 0.781,
+     "excerpt": "Section: Runbook: Expired TLS certificate (auth-service)\n\nService: auth-service (tier 1, stateless API). Owning team: Identity. Root cause key: cert_expiry. Standard remediation: rotate_certificate.",
+     "used": true,
+     "rejected": false
+    },
+    {
+     "ref": "K3",
+     "source": "knowledge",
+     "id": "02a745f3-68d5-5d4c-ba01-ff56bc238c70",
+     "title": "Runbook: Expired TLS certificate (auth-service) > Fix",
+     "score": 0.35,
+     "excerpt": "Section: Runbook: Expired TLS certificate (auth-service) > Fix\n\nRotate the certificate. Issuing and deploying takes about three minutes and causes no downtime. The catalogue action is rotate_certificate: Issue and deploy a fresh TLS certificate.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M1",
+     "source": "memory",
+     "id": "8505877f-4ece-4725-a778-e685ae107046",
+     "author": "blackbox_oncall_history",
+     "score": 0.484,
+     "kind": "past_incident",
+     "excerpt": "[H-115, 2026-11-08] checkout-api: A bad deploy happened during the weekend change freeze. The reviewer escalated the rollback to the incident commander under POL-2; the human approved it in six minutes. Agents must not approve a rollback on tier 1 during a fre",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M2",
+     "source": "memory",
+     "id": "f88b3176-0d10-4a03-aae6-29858e4a519b",
+     "author": "blackbox_reviewer",
+     "score": 0.465,
+     "kind": "crew_lesson",
+     "excerpt": "[INC-204] checkout-api: root cause bad_deploy, proposed rollback_deploy. Escalated to a human (POL-2). Always check the change calendar and service tier before approving rollbacks, as tier 1 rollbacks are restricted during change freezes.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M3",
+     "source": "memory",
+     "id": "3b965e16-2db7-494a-896d-188f0c4c1a63",
+     "author": "blackbox_oncall_history",
+     "score": 0.45,
+     "kind": "past_incident",
+     "excerpt": "[H-118, 2026-11-17] auth-service: Sign-in was slow, not failing; the cause was ledger-db latency downstream, not a certificate. Do not rotate certificates for latency.",
+     "used": false,
+     "rejected": true
+    },
+    {
+     "ref": "M4",
+     "source": "memory",
+     "id": "f08ddc26-70b3-4bed-be1d-cd491bcffe9d",
+     "author": "blackbox_oncall_history",
+     "score": 0.423,
+     "kind": "past_incident",
+     "excerpt": "[H-108, 2026-10-14] auth-service: Sign-in failed for everyone exactly at 09:00 UTC with 'certificate has expired'. Root cause cert_expiry. rotate_certificate fixed it in three minutes. The renewal job had been failing silently. Treated as SEV1.",
+     "used": true,
+     "rejected": false
+    }
+   ],
+   "match_quality": "mid",
+   "tools": [
+    {
+     "name": "get_change_calendar",
+     "result": {
+      "time_utc": "2026-12-14T09:01:00Z",
+      "freeze_active": false
+     }
+    }
+   ],
+   "tokens": {
+    "input": 1683,
+    "output": 439,
+    "total": 2122
+   },
+   "latency_ms": {
+    "context": 1591,
+    "llm": 2743,
+    "total": 4336
+   },
+   "memory_writes": [],
+   "resumed": false,
+   "lesson": null,
+   "reasoning": "The auth-service is experiencing a SEV1 outage due to an expired TLS certificate. The proposed action is to rotate the certificate, which is the standard remediation for this root cause. According to policy POL-2, certificate rotation is safe to perform and is even exempt from change freezes, and no other policy restricts this action.",
+   "plan": [
+    "call get_change_calendar",
+    "ask Meko what the team already knows",
+    "check the action against policy and decide"
+   ],
+   "input": "triage decided {\"severity\": \"SEV1\", \"service\": \"auth-service\", \"root_cause\": \"cert_expiry\", \"confidence\": 1.0}. Reasoning: Customers are unable to sign in due to an expired TLS certificate on the auth-service, which expired exactly at 09:00 UTC. This matches the runbook pattern for a certificate expiry and is identical to a previous SEV1 incident from October. Rotating the certificate is the required fix.\nfixer decided {\"action\": \"rotate_certificate\", \"params\": {}, \"risk\": \"low\"}. Reasoning: The auth-service TLS certificate expired at 09:00 UTC, causing sign-in failures. According to the runbook, issuing and deploying a fresh certificate takes about three minutes and causes no downtime. This matches a previous incident from October where rotating the certificate successfully resolved the issue.",
+   "message_id": "c666335d902b3c466f1dac3ed44833c2",
+   "at": "2026-12-14 06:09:09.446000+00:00",
+   "promoted": false
+  },
+  {
+   "step": "outcome",
+   "actor": "blackbox_reviewer",
+   "decision": {
+    "status": "approved",
+    "summary": "Applied rotate_certificate; the fix was verified."
+   },
+   "query": null,
+   "retrievals": [],
+   "match_quality": null,
+   "tools": [
+    {
+     "name": "apply_remediation",
+     "result": {
+      "action": "rotate_certificate",
+      "applied": true,
+      "verified": true,
+      "observation": "TLS handshake succeeds and sign-in success rate is above 99 percent."
+     }
+    }
+   ],
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0
+   },
+   "latency_ms": {
+    "context": 0,
+    "llm": 0,
+    "total": 970
+   },
+   "memory_writes": [
+    {
+     "id": "2f66120a-1815-4938-b8a9-fbf405200728",
+     "event": "ADD",
+     "text": "[INC-210] auth-service: root cause cert_expiry. rotate_certificate was approved and verified. Certificate rotation is a safe, standard remediation for expired TLS certificates on tier 1 services and can be approved directly."
+    }
+   ],
+   "resumed": false,
+   "lesson": "[INC-210] auth-service: root cause cert_expiry. rotate_certificate was approved and verified. Certificate rotation is a safe, standard remediation for expired TLS certificates on tier 1 services and can be approved directly.",
+   "reasoning": "Applied rotate_certificate; the fix was verified.",
+   "plan": [
+    "act on the verdict",
+    "record the lesson"
+   ],
+   "input": "Reviewer verdict: approve for rotate_certificate",
+   "message_id": "661d8b0f1ee066b419733d5ef62eebaa",
+   "at": "2026-12-14 06:09:11.180000+00:00",
+   "promoted": false
+  }
+ ],
+ "explanation": [
+  {
+   "title": "What happened",
+   "who": "Alert",
+   "text": "At 2026-12-14 09:01:00 UTC an alert arrived for auth-service: Sign-in is failing for all customers since 09:00 UTC."
+  },
+  {
+   "title": "Triage: SEV1 \u2014 cert expiry",
+   "who": "Triage agent",
+   "text": "The Triage agent checked the service's metrics and recent deploys. It asked Meko what the team already knew and got 6 items back; it relied on 2 of them, the strongest being the knowledge base (Runbook: Expired TLS certificate (auth-service) > When to use this runbook). It rated the incident SEV1 (Customers cannot pay or sign in, or money/ledger data is at risk.) and named the likely cause: cert expiry. In its words: Customers are unable to sign in due to an expired TLS certificate on the auth-service, which expired exactly at 09:00 UTC. This matches the runbook pattern for a certificate expiry and is identical to a previous SEV1 incident from October. Rotating the certificate is the required fix.",
+   "step": "triage"
+  },
+  {
+   "title": "Fix proposed: rotate certificate",
+   "who": "Fixer agent",
+   "text": "The Fixer agent read the diagnosis from the trace. It asked Meko what the team already knew and got 8 items back; it relied on 3 of them, the strongest being the knowledge base (Runbook: Expired TLS certificate (auth-service)). It proposed one action from the approved catalogue: rotate_certificate (Issue and deploy a fresh TLS certificate.) In its words: The auth-service TLS certificate expired at 09:00 UTC, causing sign-in failures. According to the runbook, issuing and deploying a fresh certificate takes about three minutes and causes no downtime. This matches a previous incident from October where rotating the certificate successfully resolved the issue.",
+   "step": "fixer"
+  },
+  {
+   "title": "Review: approved",
+   "who": "Reviewer agent",
+   "text": "The Reviewer agent checked the change calendar. It asked Meko what the team already knew and got 7 items back; it relied on 3 of them, the strongest being the knowledge base (Kestrel Cart change and incident policy > Rules). It decided to approve the action, citing POL-2. In its words: The auth-service is experiencing a SEV1 outage due to an expired TLS certificate. The proposed action is to rotate the certificate, which is the standard remediation for this root cause. According to policy POL-2, certificate rotation is safe to perform and is even exempt from change freezes, and no other policy restricts this action.",
+   "step": "reviewer"
+  },
+  {
+   "title": "Outcome",
+   "who": "Outcome",
+   "text": "Applied rotate_certificate; the fix was verified. The lesson was saved to shared memory so every agent starts the next incident knowing it.",
+   "step": "outcome"
+  }
+ ],
+ "report_hash": "2edaf4e09d543d89695c258de371a8a1efcaae885dc6af1c5af517e5268e232d",
+ "started_at": "2026-12-14 06:08:54.016000+00:00"
+}
